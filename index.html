@@ -1,309 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123b70">
-<title>Colony Electrical Complaint</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70"><title>MAHAGENCO Colony Electrical Complaint</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#172b45}
-header{background:#123b70;color:white;padding:22px;text-align:center}
-header h2{margin:0 0 7px}
-.container{max-width:650px;margin:22px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 12px #0001}
-h3{margin-top:0;color:#123b70}
-label{display:block;margin:14px 0 6px;font-weight:bold}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:7px;font-size:16px}
-textarea{min-height:90px;resize:vertical}
-button{padding:12px 18px;background:#145cc0;color:white;border:0;border-radius:7px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.6}
-.full{width:100%;margin-top:18px}
-.secondary{background:#52677f}
-.hidden{display:none}
-.result{padding:12px;background:#e5f6eb;border-radius:7px;margin-top:15px;overflow-wrap:anywhere}
-.complaint{border:1px solid #ddd;padding:14px;border-radius:8px;margin:12px 0}
-.complaint p{margin:7px 0;overflow-wrap:anywhere}
-.small{font-size:13px;color:#65758a}
-</style>
-</head>
-
-<body>
-
-<header>
-<h2>COLONY ELECTRICAL COMPLAINT</h2>
-<div>Electrical Maintenance Department</div>
-</header>
-
-<div class="container">
-
+:root{--navy:#123b70;--blue:#145cc0;--bg:#f2f5fa;--ink:#172b45;--muted:#65758a;--line:#dbe3ed}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#123b70,#1b5798);color:#fff;padding:25px 16px;text-align:center}
+header h1{font-size:clamp(20px,4vw,28px);margin:0 0 7px}header p{margin:0;font-size:14px}
+.container{max-width:760px;margin:22px auto;padding:0 14px 30px}.card{background:#fff;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 15px #102b4b12}
+h2{font-size:20px;color:var(--navy);margin:0 0 8px}.intro,.small{font-size:13px;color:var(--muted);line-height:1.5}
+label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #9fc5fa;border-color:var(--blue)}
+button{padding:12px 17px;background:var(--blue);color:#fff;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}button.secondary{background:#52677f}button.full{width:100%;margin-top:18px}
+.hidden{display:none!important}.notice{padding:13px;border-radius:9px;margin-top:14px;background:#eef5ff;color:#174477;overflow-wrap:anywhere}
+.notice.success{background:#e8f7ed;color:#176336}.notice.error{background:#fff0f0;color:#9a2525}
+.complaint{border:1px solid var(--line);padding:15px;border-radius:10px;margin:12px 0}.complaint p{margin:7px 0;overflow-wrap:anywhere;line-height:1.4}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:13px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf2f7;font-size:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}
+@media(max-width:480px){.card{padding:17px}.container{margin-top:14px}.actions button{flex:1}}
+</style></head><body>
+<header><h1>MAHAGENCO Colony Electrical Complaint</h1><p>Colony Electrical Maintenance Section · KGSC, Pophali</p></header>
+<main class="container">
 <section class="card" id="publicSection">
-<h3>Register Your Complaint</h3>
-<p class="small">No account or registration required.</p>
-
+<h2>Register an Electrical Complaint</h2><p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
 <form id="complaintForm">
-
-<label>Full Name</label>
-<input id="name" required maxlength="80" placeholder="Enter your name">
-
-<label>Mobile Number</label>
-<input id="mobile" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10 digit mobile number">
-
-<label>Location / Quarter Number</label>
-<input id="location" required maxlength="150" placeholder="Enter location">
-
-<label>Complaint Category</label>
-<select id="category" required>
-<option value="">Select category</option>
-<option>Street light</option>
-<option>Power supply</option>
-<option>Electrical fault</option>
-<option>Wiring / fitting</option>
-<option>Other</option>
-</select>
-
-<label>Complaint Description</label>
-<textarea id="description" required maxlength="1500" placeholder="Describe your electrical problem"></textarea>
-
-<button class="full" id="submitBtn" type="submit">SUBMIT COMPLAINT</button>
-</form>
-
-<div id="result" class="result hidden"></div>
-</section>
-
-<section class="card">
-<h3>Staff Login</h3>
-<p class="small">Authorized electrical maintenance staff only.</p>
-
-<form id="loginForm">
-<label>Email Address</label>
-<input id="email" type="email" required placeholder="Staff email">
-
-<label>Password</label>
-<input id="password" type="password" required placeholder="Password">
-
-<button class="full" type="submit">STAFF LOGIN</button>
-</form>
-<div id="loginMessage" class="small"></div>
-</section>
-
-<section class="card hidden" id="dashboard">
-<h3>Staff Dashboard</h3>
-<p id="staffEmail" class="small"></p>
-<button id="refreshBtn" class="secondary">Refresh Complaints</button>
-<button id="logoutBtn" class="secondary">Logout</button>
-<div id="complaintList">Loading complaints...</div>
-</section>
-
-</div>
-
+<label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
+<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
+<label for="location">Colony location / quarter number</label><input id="location" required maxlength="150" placeholder="Enter quarter number or location">
+<label for="category">Complaint category</label><select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
+<button class="full" id="submitBtn" type="submit">Submit complaint</button></form>
+<div id="result" class="notice hidden" role="status" aria-live="polite"></div></section>
+<section class="card"><h2>Check complaint status</h2><p class="intro">Enter your complaint number and registered mobile number. Public lookup is intentionally disabled until a secure server-side verification service is configured.</p>
+<form id="trackingForm"><label for="trackNo">Complaint number</label><input id="trackNo" required placeholder="Example: COL-20261216-ABC123"><label for="trackMobile">Registered mobile number</label><input id="trackMobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number"><button class="full" type="submit">Check status</button></form><div id="trackingResult" class="notice hidden" role="status"></div></section>
+<section class="card" id="staffSection"><h2>Electrical Maintenance Staff Login</h2><p class="intro">Authorized staff only.</p>
+<form id="loginForm"><label for="email">Staff email address</label><input id="email" type="email" required autocomplete="username" placeholder="Staff email"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password"><button class="full" id="loginBtn" type="submit">Staff login</button></form><div id="loginMessage" class="notice hidden" role="status"></div></section>
+<section class="card hidden" id="dashboard"><div class="topline"><div><h2>Staff complaint dashboard</h2><p id="staffEmail" class="small"></p></div><div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div></div><div id="complaintList" aria-live="polite">Loading complaints…</div></section>
+</main><footer>MAHAGENCO · Colony Electrical Maintenance Section</footer>
 <script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-import {
-getAuth,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
-} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
-getFirestore,
-collection,
-addDoc,
-getDocs,
-query,
-orderBy,
-updateDoc,
-doc,
-serverTimestamp
-} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-// ENTER YOUR FIREBASE WEB APP CONFIGURATION HERE
-
-const firebaseConfig = {
-apiKey: "YOUR_API_KEY",
-authDomain: "YOUR_PROJECT.firebaseapp.com",
-projectId: "YOUR_PROJECT_ID",
-storageBucket: "YOUR_PROJECT.firebasestorage.app",
-messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-appId: "YOUR_APP_ID"
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,updateDoc,doc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+// Replace these placeholders with the Firebase Web App config from Project settings > Your apps.
+const firebaseConfig={
+  apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
+  authDomain:"mahagencocolonycomplaint.firebaseapp.com",
+  projectId:"mahagencocolonycomplaint",
+  storageBucket:"mahagencocolonycomplaint.firebasestorage.app",
+  messagingSenderId:"542693269569",
+  appId:"1:542693269569:web:e160991665b4f99d1b26c0",
+  measurementId:"G-MQS1VE2515"
 };
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value) {
-return String(value ?? "").replace(/[&<>"']/g, c => ({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
-}
-
-// PUBLIC COMPLAINT SUBMISSION
-
-$("complaintForm").addEventListener("submit", async e => {
-e.preventDefault();
-
-const btn = $("submitBtn");
-btn.disabled = true;
-btn.textContent = "Submitting...";
-
-try {
-const complaintNo = "COL-" + Date.now();
-
-await addDoc(collection(db, "complaints"), {
-complaintNo,
-name: $("name").value.trim(),
-mobile: $("mobile").value.trim(),
-location: $("location").value.trim(),
-category: $("category").value,
-description: $("description").value.trim(),
-status: "New",
-createdAt: serverTimestamp()
-});
-
-$("result").classList.remove("hidden");
-$("result").innerHTML =
-"<b>Complaint submitted successfully!</b><br>" +
-"Your Complaint Number: <b>" + complaintNo + "</b>";
-
-$("complaintForm").reset();
-
-} catch(error) {
-$("result").classList.remove("hidden");
-$("result").textContent = "Submission failed: " + error.message;
-} finally {
-btn.disabled = false;
-btn.textContent = "SUBMIT COMPLAINT";
-}
-});
-
-// STAFF LOGIN
-
-$("loginForm").addEventListener("submit", async e => {
-e.preventDefault();
-
-$("loginMessage").textContent = "Checking login...";
-
-try {
-await signInWithEmailAndPassword(
-auth,
-$("email").value.trim(),
-$("password").value
-);
-} catch(error) {
-$("loginMessage").textContent =
-"Login failed: " + error.message;
-}
-});
-
-// AUTHENTICATION STATE
-
-onAuthStateChanged(auth, async user => {
-
-if(user && user.emailVerified) {
-$("dashboard").classList.remove("hidden");
-$("loginForm").classList.add("hidden");
-$("staffEmail").textContent = "Logged in: " + user.email;
-await loadComplaints();
-
-} else {
-$("dashboard").classList.add("hidden");
-$("loginForm").classList.remove("hidden");
-
-if(user && !user.emailVerified) {
-$("loginMessage").textContent =
-"Please verify your staff email address first.";
-await signOut(auth);
-}
-}
-});
-
-// LOAD COMPLAINTS
-
-async function loadComplaints() {
-
-$("complaintList").textContent = "Loading...";
-
-try {
-const q = query(
-collection(db, "complaints"),
-orderBy("createdAt", "desc")
-);
-
-const snapshot = await getDocs(q);
-
-if(snapshot.empty) {
-$("complaintList").textContent = "No complaints available.";
-return;
-}
-
-$("complaintList").innerHTML = "";
-
-snapshot.forEach(item => {
-const c = item.data();
-const id = item.id;
-
-const div = document.createElement("div");
-div.className = "complaint";
-
-div.innerHTML = `
-<p><b>${escapeHTML(c.complaintNo)}</b></p>
-<p><b>Name:</b> ${escapeHTML(c.name)}</p>
-<p><b>Mobile:</b> ${escapeHTML(c.mobile)}</p>
-<p><b>Location:</b> ${escapeHTML(c.location)}</p>
-<p><b>Category:</b> ${escapeHTML(c.category)}</p>
-<p><b>Description:</b> ${escapeHTML(c.description)}</p>
-<p><b>Status:</b> ${escapeHTML(c.status)}</p>
-<label>Update Status</label>
-<select class="statusSelect">
-<option ${c.status==="New"?"selected":""}>New</option>
-<option ${c.status==="In Progress"?"selected":""}>In Progress</option>
-<option ${c.status==="Resolved"?"selected":""}>Resolved</option>
-</select>
-<button class="updateBtn">Update Status</button>
-`;
-
-div.querySelector(".updateBtn").addEventListener("click", async () => {
-const status = div.querySelector(".statusSelect").value;
-
-try {
-await updateDoc(doc(db, "complaints", id), {status});
-alert("Complaint status updated successfully.");
-await loadComplaints();
-} catch(error) {
-alert("Update failed: " + error.message);
-}
-});
-
-$("complaintList").appendChild(div);
-});
-
-} catch(error) {
-$("complaintList").textContent =
-"Unable to load complaints: " + error.message;
-}
-}
-
-$("refreshBtn").addEventListener("click", loadComplaints);
-
-$("logoutBtn").addEventListener("click", async () => {
-await signOut(auth);
-$("loginMessage").textContent = "Logged out successfully.";
-});
-
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),ready=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("PASTE_"));
+let auth=null,db=null;
+function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
+if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Check the Web App configuration.","error")}}
+if(!db){message("result","Firebase configuration is not connected yet. The interface is ready, but submission and staff login will work after the Firebase Web App configuration is inserted.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
+$("complaintForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";try{const complaintNo=newNumber();await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),status:"New",createdAt:serverTimestamp()});message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Save this number for reference.`,"success");$("complaintForm").reset()}catch(e){message("result",`Submission failed (${e.code||"error"}). Please contact the Electrical Maintenance Section.`,"error")}finally{b.disabled=false;b.textContent="Submit complaint"}});
+$("trackingForm").addEventListener("submit",e=>{e.preventDefault();message("trackingResult","Online status lookup is not active yet. We must add a secure server-side service that verifies both complaint number and mobile number, with rate limiting. Public access to complaint records will not be enabled.","error")});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth)return;const b=$("loginBtn");b.disabled=true;message("loginMessage","Checking staff login…");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){message("loginMessage",`Login failed (${err.code||"error"}). Check the staff account details.`,"error")}finally{b.disabled=false}});
+if(auth)onAuthStateChanged(auth,async user=>{if(user&&user.emailVerified){$("dashboard").classList.remove("hidden");$("loginForm").classList.add("hidden");$("staffEmail").textContent="Signed in: "+user.email;await loadComplaints()}else{$("dashboard").classList.add("hidden");$("loginForm").classList.remove("hidden");if(user&&!user.emailVerified){message("loginMessage","Please verify your staff email before signing in.","error");await signOut(auth)}}});
+async function loadComplaints(){if(!auth?.currentUser)return;$("complaintList").textContent="Loading complaints…";try{const snap=await getDocs(query(collection(db,"complaints"),orderBy("createdAt","desc")));if(snap.empty){$("complaintList").textContent="No complaints have been received yet.";return}$("complaintList").innerHTML="";snap.forEach(item=>{const c=item.data(),el=document.createElement("article");el.className="complaint";el.innerHTML=`<div class="topline"><strong>${esc(c.complaintNo)}</strong><span class="status">${esc(c.status)}</span></div><p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Location:</b> ${esc(c.location)}</p><p><b>Category:</b> ${esc(c.category)}</p><p><b>Description:</b> ${esc(c.description)}</p><label>Update status</label><select class="statusSelect"><option ${c.status==="New"?"selected":""}>New</option><option ${c.status==="In Progress"?"selected":""}>In Progress</option><option ${c.status==="Resolved"?"selected":""}>Resolved</option></select><div class="actions"><button class="updateBtn" type="button">Save status</button></div>`;el.querySelector(".updateBtn").addEventListener("click",async()=>{const b=el.querySelector(".updateBtn");b.disabled=true;try{await updateDoc(doc(db,"complaints",item.id),{status:el.querySelector(".statusSelect").value,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.email});await loadComplaints()}catch(err){alert(`Status update failed (${err.code||"error"}).`);b.disabled=false}});$("complaintList").appendChild(el)})}catch(e){$("complaintList").textContent=`Unable to load complaints (${e.code||"error"}). Check Firestore rules and staff authorization.`}}
+$("refreshBtn").addEventListener("click",loadComplaints);$("logoutBtn").addEventListener("click",async()=>{if(auth)await signOut(auth);message("loginMessage","You have been logged out.","success")});
+</script></body></html>
