@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "MAHAGENCO Colony Electrical Complaint",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "MAHAGENCO COMPLAINT",
+  "start_url": "./",
+  "theme_color": "#123b70",
+  "description": "Official Colony Electrical Maintenance complaint Management APP-KGSC Pophali"
+}
