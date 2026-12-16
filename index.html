@@ -57,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
-<label for="location">Colony location / quarter number</label><input id="location" required maxlength="150" placeholder="Enter quarter number or location">
+<label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
 <div id="meterReadingFields" class="hidden">
@@ -201,7 +201,7 @@ async function loadComplaints(){
     const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
     const marked=!!c.markedForDeletion;
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
-    <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Location / Quarter:</b> ${esc(c.location)}</p>
+    <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
     <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}${c.meterPhotoUrl?`<p><b>Meter photo:</b> <a class="photo-link" href="${esc(c.meterPhotoUrl)}" target="_blank" rel="noopener">View / Download photo</a></p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
     <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
     const markBox=el.querySelector('input[type="checkbox"]');
