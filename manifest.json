@@ -1,3 +1,4 @@
+<CodeBlock language="json" editable>
 {
   "background_color": "#ffffff",
   "dir": "ltr",
@@ -8,5 +9,14 @@
   "short_name": "MAHAGENCO COMPLAINT",
   "start_url": "./",
   "theme_color": "#123b70",
-  "description": "Official Colony Electrical Maintenance complaint Management APP-KGSC Pophali"
+  "description": "Official Colony Electrical Maintenance Complaint Management APP-KGSC Pophali",
+  "icons": [
+    {
+      "src": "./launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
+</CodeBlock>
