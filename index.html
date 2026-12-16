@@ -20,7 +20,6 @@ h2{font-size:20px;color:var(--navy);margin:0 0 8px}
 .intro,.small{font-size:14px;color:var(--muted);line-height:1.55}
 label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
-.file-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}.photo-link{display:inline-block;margin:6px 0;color:var(--blue);font-weight:700}
 textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #9fc5fa;border-color:var(--blue)}
 button{padding:12px 17px;background:var(--blue);color:#fff;border:0;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}button.secondary{background:#52677f}button.light{background:#e8eef7;color:var(--navy)}
@@ -62,8 +61,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
 <div id="meterReadingFields" class="hidden">
 <label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
-<label for="meterPhoto">Upload meter reading photo</label><input id="meterPhoto" type="file" accept="image/*" capture="environment">
-<p class="file-note">Please upload a clear photo of the meter display (maximum 5 MB).</p>
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
@@ -99,7 +96,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,updateDoc,Timestamp,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -111,7 +107,7 @@ const firebaseConfig={
 };
 const $=id=>document.getElementById(id);
 const ready=Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith("PASTE_"));
-let auth=null,db=null,storage=null,resendingVerification=false;
+let auth=null,db=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -120,26 +116,20 @@ function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").c
 function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
-if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
+if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
-$("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter;$("meterPhoto").required=isMeter});
+$("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter});
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
-  let meterPhotoUrl="",meterReading="";
+  let meterReading="";
   if($("category").value==="Meter Reading"){
-   const photo=$("meterPhoto").files[0];meterReading=$("meterReading").value.trim();
-   if(!meterReading||!photo)throw new Error("For Meter Reading, enter the reading and upload a meter photo.");
-   if(!photo.type.startsWith("image/"))throw new Error("Please select an image file for the meter photo.");
-   if(photo.size>5*1024*1024)throw new Error("Meter photo must be 5 MB or smaller.");
-   if(!storage)throw new Error("Firebase Storage is not initialized. Enable Firebase Storage before submitting meter photos.");
-   const safeName=photo.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const photoRef=storageRef(storage,`meter-readings/${Date.now()}_${complaintNo}_${safeName}`);
-   const uploaded=await uploadBytes(photoRef,photo,{contentType:photo.type});meterPhotoUrl=await getDownloadURL(uploaded.ref);
+   meterReading=$("meterReading").value.trim();
+   if(!meterReading)throw new Error("Please enter the meter reading.");
   }
-  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading,meterPhotoUrl}:{}),createdAt:serverTimestamp()});
+  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
   message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Please save this number for reference.`,"success");
   $("complaintForm").reset();
  }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
@@ -202,7 +192,7 @@ async function loadComplaints(){
     const marked=!!c.markedForDeletion;
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
-    <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}${c.meterPhotoUrl?`<p><b>Meter photo:</b> <a class="photo-link" href="${esc(c.meterPhotoUrl)}" target="_blank" rel="noopener">View / Download photo</a></p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
+    <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
     <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
     const markBox=el.querySelector('input[type="checkbox"]');
     markBox.addEventListener("change",async()=>{
