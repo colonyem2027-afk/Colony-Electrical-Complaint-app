@@ -1,52 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123b70"><title>MAHAGENCO Colony Electrical Complaint</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<meta name="description" content="Official Colony Electrical Maintenance Complaint Management App – KGSC Pophali">
+<link rel="manifest" href="./manifest.json">
+<title>MAHAGENCO Colony Electrical Complaint</title>
 <style>
 :root{--navy:#123b70;--blue:#145cc0;--bg:#f2f5fa;--ink:#172b45;--muted:#65758a;--line:#dbe3ed}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#123b70,#1b5798);color:#fff;padding:25px 16px;text-align:center}
+header{position:relative;background:linear-gradient(120deg,#123b70,#1b5798);color:#fff;padding:25px 62px 25px 16px;text-align:center}
 header h1{font-size:clamp(20px,4vw,28px);margin:0 0 7px}header p{margin:0;font-size:14px}
-.container{max-width:760px;margin:22px auto;padding:0 14px 30px}.card{background:#fff;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 15px #102b4b12}
-h2{font-size:20px;color:var(--navy);margin:0 0 8px}.intro,.small{font-size:13px;color:var(--muted);line-height:1.5}
+.staff-icon{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid #ffffff80;color:#fff;padding:8px 9px;border-radius:10px;font-size:11px;min-width:58px}
+.staff-icon svg{width:23px;height:23px;display:block}
+.container{max-width:760px;margin:22px auto;padding:0 14px 30px}
+.card{background:#fff;padding:22px;border-radius:16px;margin-bottom:18px;box-shadow:0 3px 15px #102b4b12}
+h2{font-size:20px;color:var(--navy);margin:0 0 8px}
+.intro,.small{font-size:14px;color:var(--muted);line-height:1.55}
 label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.file-note{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.4}.photo-link{display:inline-block;margin:6px 0;color:var(--blue);font-weight:700}
 textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #9fc5fa;border-color:var(--blue)}
-button{padding:12px 17px;background:var(--blue);color:#fff;border:0;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}button.secondary{background:#52677f}button.full{width:100%;margin-top:18px}
+button{padding:12px 17px;background:var(--blue);color:#fff;border:0;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}button.secondary{background:#52677f}button.light{background:#e8eef7;color:var(--navy)}
+button.full{width:100%;margin-top:18px}
 .hidden{display:none!important}.notice{padding:13px;border-radius:9px;margin-top:14px;background:#eef5ff;color:#174477;overflow-wrap:anywhere}
 .notice.success{background:#e8f7ed;color:#176336}.notice.error{background:#fff0f0;color:#9a2525}
-.complaint{border:1px solid var(--line);padding:15px;border-radius:10px;margin:12px 0}.complaint p{margin:7px 0;overflow-wrap:anywhere;line-height:1.4}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:13px}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf2f7;font-size:12px;font-weight:700}
+.day-block{border:1px solid var(--line);border-radius:13px;margin:16px 0;overflow:hidden;background:#fff}
+.day-heading{background:#eaf1fa;color:var(--navy);padding:13px 15px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.day-content{padding:3px 14px 12px}
+.complaint{border-bottom:1px solid var(--line);padding:14px 0}
+.complaint:last-child{border-bottom:0}
+.complaint p{margin:6px 0;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+.complaint-no{font-weight:700;color:var(--blue);font-size:15px}
+.delete-mark{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #f0c98a;border-radius:9px;background:#fff8e9;color:#704b0b;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto}.delete-mark label{display:inline;margin:0;font-weight:600;font-size:13px;cursor:pointer}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}
-@media(max-width:480px){.card{padding:17px}.container{margin-top:14px}.actions button{flex:1}}
-</style></head><body>
-<header><h1>MAHAGENCO Colony Electrical Complaint</h1><p>Colony Electrical Maintenance Section · KGSC, Pophali</p></header>
+@media(max-width:480px){.card{padding:17px}.container{margin-top:14px}header{padding-top:25px}.day-heading{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+<span>Staff Login</span>
+</button>
+<h1>MAHAGENCO Colony Electrical Complaint</h1>
+<p>Colony Electrical Maintenance Section · KGSC, Pophali</p>
+</header>
 <main class="container">
 <section class="card" id="publicSection">
-<h2>Register an Electrical Complaint</h2><p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
+<h2>Register an Electrical Complaint</h2>
+<p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="location">Colony location / quarter number</label><input id="location" required maxlength="150" placeholder="Enter quarter number or location">
-<label for="category">Complaint category</label><select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<label for="category">Complaint category</label>
+<select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<div id="meterReadingFields" class="hidden">
+<label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
+<label for="meterPhoto">Upload meter reading photo</label><input id="meterPhoto" type="file" accept="image/*" capture="environment">
+<p class="file-note">Please upload a clear photo of the meter display (maximum 5 MB).</p>
+</div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
-<button class="full" id="submitBtn" type="submit">Submit complaint</button></form>
-<div id="result" class="notice hidden" role="status" aria-live="polite"></div></section>
-<section class="card"><h2>Check complaint status</h2><p class="intro">Enter your complaint number and registered mobile number. Public lookup is intentionally disabled until a secure server-side verification service is configured.</p>
-<form id="trackingForm"><label for="trackNo">Complaint number</label><input id="trackNo" required placeholder="Example: COL-20261216-ABC123"><label for="trackMobile">Registered mobile number</label><input id="trackMobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number"><button class="full" type="submit">Check status</button></form><div id="trackingResult" class="notice hidden" role="status"></div></section>
-<section class="card" id="staffSection"><h2>Electrical Maintenance Staff Login</h2><p class="intro">Authorized staff only.</p>
-<form id="loginForm"><label for="email">Staff email address</label><input id="email" type="email" required autocomplete="username" placeholder="Staff email"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password"><button class="full" id="loginBtn" type="submit">Staff login</button></form><div id="loginMessage" class="notice hidden" role="status"></div></section>
-<section class="card hidden" id="dashboard"><div class="topline"><div><h2>Staff complaint dashboard</h2><p id="staffEmail" class="small"></p></div><div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div></div><div id="complaintList" aria-live="polite">Loading complaints…</div></section>
-</main><footer>MAHAGENCO · Colony Electrical Maintenance Section</footer>
+<button class="full" id="submitBtn" type="submit">Submit complaint</button>
+</form>
+<div id="result" class="notice hidden" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card hidden" id="staffLoginPage">
+<div class="topline"><h2>Electrical Maintenance Staff Login</h2><button class="light" id="backToPublicBtn" type="button">Back</button></div>
+<p class="intro">Authorized staff only. Please sign in using your registered staff account.</p>
+<form id="loginForm">
+<label for="email">Staff email address</label><input id="email" type="email" required autocomplete="username" placeholder="Staff email">
+<label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password">
+<button class="full" id="loginBtn" type="submit">Staff login</button>
+</form>
+<button class="full secondary" id="resendVerificationBtn" type="button">Resend verification email</button>
+<div id="loginMessage" class="notice hidden" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card hidden" id="dashboard">
+<div class="topline">
+<div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
+<div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
+</div>
+<p class="intro">Complaints are grouped by the date they were submitted. Tick “Mark for deletion” to schedule a complaint for automatic deletion after 24 hours.</p>
+<p class="small">Automatic deletion requires enabling Firestore Time-to-Live (TTL) for the <b>expireAt</b> field in the <b>complaints</b> collection. Firestore deletion is automatic but may occur some time after the 24-hour expiry, not at the exact second.</p>
+<div id="complaintList" aria-live="polite">Loading complaints…</div>
+</section>
+</main>
+<footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali</footer>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,updateDoc,doc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-// Replace these placeholders with the Firebase Web App config from Project settings > Your apps.
+import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,updateDoc,Timestamp,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -56,17 +109,122 @@ const firebaseConfig={
   appId:"1:542693269569:web:e160991665b4f99d1b26c0",
   measurementId:"G-MQS1VE2515"
 };
-const $=id=>document.getElementById(id),ready=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("PASTE_"));
-let auth=null,db=null;
+const $=id=>document.getElementById(id);
+const ready=Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith("PASTE_"));
+let auth=null,db=null,storage=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Check the Web App configuration.","error")}}
-if(!db){message("result","Firebase configuration is not connected yet. The interface is ready, but submission and staff login will work after the Firebase Web App configuration is inserted.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
-$("complaintForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";try{const complaintNo=newNumber();await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),status:"New",createdAt:serverTimestamp()});message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Save this number for reference.`,"success");$("complaintForm").reset()}catch(e){message("result",`Submission failed (${e.code||"error"}). Please contact the Electrical Maintenance Section.`,"error")}finally{b.disabled=false;b.textContent="Submit complaint"}});
-$("trackingForm").addEventListener("submit",e=>{e.preventDefault();message("trackingResult","Online status lookup is not active yet. We must add a secure server-side service that verifies both complaint number and mobile number, with rate limiting. Public access to complaint records will not be enabled.","error")});
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth)return;const b=$("loginBtn");b.disabled=true;message("loginMessage","Checking staff login…");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(err){message("loginMessage",`Login failed (${err.code||"error"}). Check the staff account details.`,"error")}finally{b.disabled=false}});
-if(auth)onAuthStateChanged(auth,async user=>{if(user&&user.emailVerified){$("dashboard").classList.remove("hidden");$("loginForm").classList.add("hidden");$("staffEmail").textContent="Signed in: "+user.email;await loadComplaints()}else{$("dashboard").classList.add("hidden");$("loginForm").classList.remove("hidden");if(user&&!user.emailVerified){message("loginMessage","Please verify your staff email before signing in.","error");await signOut(auth)}}});
-async function loadComplaints(){if(!auth?.currentUser)return;$("complaintList").textContent="Loading complaints…";try{const snap=await getDocs(query(collection(db,"complaints"),orderBy("createdAt","desc")));if(snap.empty){$("complaintList").textContent="No complaints have been received yet.";return}$("complaintList").innerHTML="";snap.forEach(item=>{const c=item.data(),el=document.createElement("article");el.className="complaint";el.innerHTML=`<div class="topline"><strong>${esc(c.complaintNo)}</strong><span class="status">${esc(c.status)}</span></div><p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Location:</b> ${esc(c.location)}</p><p><b>Category:</b> ${esc(c.category)}</p><p><b>Description:</b> ${esc(c.description)}</p><label>Update status</label><select class="statusSelect"><option ${c.status==="New"?"selected":""}>New</option><option ${c.status==="In Progress"?"selected":""}>In Progress</option><option ${c.status==="Resolved"?"selected":""}>Resolved</option></select><div class="actions"><button class="updateBtn" type="button">Save status</button></div>`;el.querySelector(".updateBtn").addEventListener("click",async()=>{const b=el.querySelector(".updateBtn");b.disabled=true;try{await updateDoc(doc(db,"complaints",item.id),{status:el.querySelector(".statusSelect").value,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.email});await loadComplaints()}catch(err){alert(`Status update failed (${err.code||"error"}).`);b.disabled=false}});$("complaintList").appendChild(el)})}catch(e){$("complaintList").textContent=`Unable to load complaints (${e.code||"error"}). Check Firestore rules and staff authorization.`}}
-$("refreshBtn").addEventListener("click",loadComplaints);$("logoutBtn").addEventListener("click",async()=>{if(auth)await signOut(auth);message("loginMessage","You have been logged out.","success")});
-</script></body></html>
+function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden")}
+function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
+function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
+$("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
+$("backToPublicBtn").addEventListener("click",showPublic);
+if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
+if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
+$("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter;$("meterPhoto").required=isMeter});
+$("complaintForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db)return;
+ const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
+ try{
+  const complaintNo=newNumber();
+  let meterPhotoUrl="",meterReading="";
+  if($("category").value==="Meter Reading"){
+   const photo=$("meterPhoto").files[0];meterReading=$("meterReading").value.trim();
+   if(!meterReading||!photo)throw new Error("For Meter Reading, enter the reading and upload a meter photo.");
+   if(!photo.type.startsWith("image/"))throw new Error("Please select an image file for the meter photo.");
+   if(photo.size>5*1024*1024)throw new Error("Meter photo must be 5 MB or smaller.");
+   if(!storage)throw new Error("Firebase Storage is not initialized. Enable Firebase Storage before submitting meter photos.");
+   const safeName=photo.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const photoRef=storageRef(storage,`meter-readings/${Date.now()}_${complaintNo}_${safeName}`);
+   const uploaded=await uploadBytes(photoRef,photo,{contentType:photo.type});meterPhotoUrl=await getDownloadURL(uploaded.ref);
+  }
+  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading,meterPhotoUrl}:{}),createdAt:serverTimestamp()});
+  message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Please save this number for reference.`,"success");
+  $("complaintForm").reset();
+ }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
+ finally{b.disabled=false;b.textContent="Submit complaint"}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!auth)return;
+ const b=$("loginBtn");b.disabled=true;message("loginMessage","Checking staff login…");
+ try{const credential=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  if(!credential.user.emailVerified){message("loginMessage","Please verify your staff email address. Use Resend verification email if required.","error");await signOut(auth);return}
+  showDashboard();await loadComplaints();
+ }catch(err){message("loginMessage",`Login failed (${err.code||"error"}). Check the staff account details.`,"error")}
+ finally{b.disabled=false}
+});
+if(auth)onAuthStateChanged(auth,async user=>{
+ if(user){if(user.emailVerified){$("staffEmail").textContent="Signed in: "+user.email;if(!$("dashboard").classList.contains("hidden"))await loadComplaints()}else{message("loginMessage","Please verify your staff email before using the dashboard.","error");await signOut(auth);showLogin()}}
+});
+$("resendVerificationBtn").addEventListener("click",async()=>{
+ if(!auth){message("loginMessage","Firebase is not connected. Please check the configuration.","error");return}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){message("loginMessage","Enter your staff email and password above, then click Resend verification email.","error");return}
+ const b=$("resendVerificationBtn");b.disabled=true;b.textContent="Sending…";resendingVerification=true;
+ try{
+  const credential=await signInWithEmailAndPassword(auth,email,password);
+  if(credential.user.emailVerified)message("loginMessage","This email address is already verified. You can log in.","success");
+  else{await sendEmailVerification(credential.user);message("loginMessage","Verification email sent. Open your inbox and click the verification link.","success")}
+  await signOut(auth);
+ }catch(err){message("loginMessage",`Could not send verification email (${err.code||"error"}). Check the email and password.`,"error")}
+ finally{resendingVerification=false;b.disabled=false;b.textContent="Resend verification email"}
+});
+function complaintDate(c){
+ const value=c.createdAt;
+ if(value?.toDate)return value.toDate();
+ if(value instanceof Date)return value;
+ return null;
+}
+function dateKey(date){return date?`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`:"date-pending"}
+function dateLabel(key){
+ if(key==="date-pending")return"Date not available";
+ const [y,m,d]=key.split("-").map(Number);
+ return new Date(y,m-1,d).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+}
+async function loadComplaints(){
+ if(!auth?.currentUser||!auth.currentUser.emailVerified)return;
+ $("complaintList").textContent="Loading complaints…";
+ try{
+  const snap=await getDocs(query(collection(db,"complaints"),orderBy("createdAt","desc")));
+  if(snap.empty){$("complaintList").textContent="No complaints have been received yet.";return}
+  const groups=new Map();
+  snap.forEach(item=>{const c=item.data(),date=complaintDate(c),key=dateKey(date);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({data:c,date,id:item.id})});
+  $("complaintList").innerHTML="";
+  for(const [key,items] of groups){
+   const block=document.createElement("section");block.className="day-block";
+   const heading=document.createElement("div");heading.className="day-heading";
+   heading.innerHTML=`<span>${esc(dateLabel(key))}</span><span>${items.length} complaint${items.length===1?"":"s"}</span>`;
+   const content=document.createElement("div");content.className="day-content";
+   items.forEach((item,index)=>{
+    const c=item.data,el=document.createElement("article");el.className="complaint";
+    const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
+    const marked=!!c.markedForDeletion;
+    el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
+    <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Location / Quarter:</b> ${esc(c.location)}</p>
+    <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}${c.meterPhotoUrl?`<p><b>Meter photo:</b> <a class="photo-link" href="${esc(c.meterPhotoUrl)}" target="_blank" rel="noopener">View / Download photo</a></p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
+    <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
+    const markBox=el.querySelector('input[type="checkbox"]');
+    markBox.addEventListener("change",async()=>{
+      markBox.disabled=true;
+      try{
+        if(markBox.checked){
+          const expiry=Timestamp.fromMillis(Date.now()+24*60*60*1000);
+          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:true,markedAt:serverTimestamp(),expireAt:expiry});
+        }else{
+          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:false,markedAt:deleteField(),expireAt:deleteField()});
+        }
+        await loadComplaints();
+      }catch(err){markBox.checked=marked;markBox.disabled=false;alert("Could not update deletion mark. Check Firestore rules and try again.");}
+    });
+    content.appendChild(el);
+   });
+   block.append(heading,content);$("complaintList").appendChild(block);
+  }
+ }catch(e){$("complaintList").textContent=`Unable to load complaints (${e.code||"error"}). Check Firestore rules and staff authorization.`}
+}
+$("refreshBtn").addEventListener("click",loadComplaints);
+$("logoutBtn").addEventListener("click",async()=>{if(auth)await signOut(auth);showPublic();message("result","Staff has been logged out.","success")});
+</script>
+</body>
+</html>
