@@ -1,4 +1,3 @@
-<CodeBlock language="json" editable>
 {
   "background_color": "#ffffff",
   "dir": "ltr",
@@ -19,4 +18,4 @@
     }
   ]
 }
-</CodeBlock>
+
