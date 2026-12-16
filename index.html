@@ -34,7 +34,7 @@ button.full{width:100%;margin-top:18px}
 .complaint:last-child{border-bottom:0}
 .complaint p{margin:6px 0;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
-.delete-mark{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #f0c98a;border-radius:9px;background:#fff8e9;color:#704b0b;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto}.delete-mark label{display:inline;margin:0;font-weight:600;font-size:13px;cursor:pointer}
+.delete-mark{display:flex;align-items:center;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #efb5b5;border-radius:9px;background:#fff1f1;color:#922626;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#c62828}.delete-mark label{display:inline;margin:0;font-weight:700;font-size:13px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}
 @media(max-width:480px){.card{padding:17px}.container{margin-top:14px}header{padding-top:25px}.day-heading{font-size:14px}}
@@ -85,8 +85,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
 <div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
-<p class="intro">Complaints are grouped by the date they were submitted. Tick “Mark for deletion” to schedule a complaint for automatic deletion after 24 hours.</p>
-<p class="small">Automatic deletion requires enabling Firestore Time-to-Live (TTL) for the <b>expireAt</b> field in the <b>complaints</b> collection. Firestore deletion is automatic but may occur some time after the 24-hour expiry, not at the exact second.</p>
+<p class="intro">Complaints are grouped by the date they were submitted. Tick “Delete Complaint” to immediately delete that complaint from the database.</p>
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
@@ -95,7 +94,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,updateDoc,Timestamp,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -189,23 +188,22 @@ async function loadComplaints(){
    items.forEach((item,index)=>{
     const c=item.data,el=document.createElement("article");el.className="complaint";
     const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
-    const marked=!!c.markedForDeletion;
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
     <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
-    <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
-    const markBox=el.querySelector('input[type="checkbox"]');
-    markBox.addEventListener("change",async()=>{
-      markBox.disabled=true;
+    <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete this complaint"><label for="delete-complaint-${esc(item.id)}">Delete Complaint — ticking this box will permanently delete this complaint immediately.</label></div>`;
+    const deleteBox=el.querySelector('input[type="checkbox"]');
+    deleteBox.addEventListener("change",async()=>{
+      if(!deleteBox.checked)return;
+      deleteBox.disabled=true;
       try{
-        if(markBox.checked){
-          const expiry=Timestamp.fromMillis(Date.now()+24*60*60*1000);
-          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:true,markedAt:serverTimestamp(),expireAt:expiry});
-        }else{
-          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:false,markedAt:deleteField(),expireAt:deleteField()});
-        }
+        await deleteDoc(doc(db,"complaints",item.id));
         await loadComplaints();
-      }catch(err){markBox.checked=marked;markBox.disabled=false;alert("Could not update deletion mark. Check Firestore rules and try again.");}
+      }catch(err){
+        deleteBox.checked=false;
+        deleteBox.disabled=false;
+        alert("Could not delete complaint. Check Firestore Security Rules and confirm that the signed-in staff account has delete permission.");
+      }
     });
     content.appendChild(el);
    });
