@@ -36,7 +36,7 @@ button.full{width:100%;margin-top:18px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
 .delete-mark{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #f0c98a;border-radius:9px;background:#fff8e9;color:#704b0b;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto}.delete-mark label{display:inline;margin:0;font-weight:600;font-size:13px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}#creatorCredit{font-weight:700;color:var(--navy);margin-top:7px}.otp-gate{max-width:460px;margin:9vh auto;padding:22px;background:#fff;border-radius:16px;box-shadow:0 3px 15px #102b4b18}.otp-gate h2{text-align:center}.otp-gate .intro{text-align:center}.otp-gate button{width:100%;margin-top:14px}#recaptcha-container{display:flex;justify-content:center;margin-top:14px;overflow:hidden}
+fieldset#complaintDetails{border:0;padding:0;margin:0;min-width:0}fieldset#complaintDetails:disabled{opacity:.58}footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}#creatorCredit{font-weight:700;color:var(--navy);margin-top:7px}.otp-gate{max-width:460px;margin:9vh auto;padding:22px;background:#fff;border-radius:16px;box-shadow:0 3px 15px #102b4b18}.otp-gate h2{text-align:center}.otp-gate .intro{text-align:center}.otp-gate button{width:100%;margin-top:14px}#recaptcha-container{display:flex;justify-content:center;margin-top:14px;overflow:hidden}
 @media(max-width:480px){.card{padding:17px}.container{margin-top:14px}header{padding-top:25px}.day-heading{font-size:14px}}
 </style>
 </head>
@@ -66,6 +66,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 </div>
 <div id="otpMessage" class="notice hidden" role="status" aria-live="polite"></div>
 </div>
+<fieldset id="complaintDetails" disabled>
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
@@ -74,6 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
+</fieldset>
 </form>
 <div id="result" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
@@ -130,11 +132,11 @@ $("backToPublicBtn").addEventListener("click",showPublic);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);const phoneApp=initializeApp(firebaseConfig,"residentPhoneAuth");phoneAuth=getAuth(phoneApp)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error");message("otpMessage","Firebase initialization failed. Please check the Firebase configuration.","error")}}
 function resetRecaptcha(){try{if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null}$("recaptcha-container").innerHTML="";recaptchaVerifier=new RecaptchaVerifier(phoneAuth,"recaptcha-container",{size:"normal"});recaptchaVerifier.render()}catch(err){message("otpMessage","Could not load security verification. Refresh the page and try again.","error")}}
 if(phoneAuth)resetRecaptcha();
-$("mobile").addEventListener("input",()=>{if(verifiedMobile && $("mobile").value.trim()!==verifiedMobile){verifiedMobile="";otpConfirmation=null;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("submitBtn").disabled=true;message("otpMessage","Mobile number changed. Please verify the new number by SMS OTP.","error")} });
+$("mobile").addEventListener("input",()=>{if(verifiedMobile && $("mobile").value.trim()!==verifiedMobile){verifiedMobile="";otpConfirmation=null;$("complaintDetails").disabled=true;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("submitBtn").disabled=true;message("otpMessage","Mobile number changed. Please verify the new number by SMS OTP.","error")} });
 $("sendOtpBtn").addEventListener("click",async()=>{const mobile=$("mobile").value.trim();if(!/^[0-9]{10}$/.test(mobile)){message("otpMessage","Please enter a valid 10-digit mobile number.","error");return}const b=$("sendOtpBtn");b.disabled=true;message("otpMessage","Sending SMS OTP…");try{if(!recaptchaVerifier)resetRecaptcha();otpConfirmation=await signInWithPhoneNumber(phoneAuth,"+91"+mobile,recaptchaVerifier);$("otpEntry").classList.remove("hidden");message("otpMessage","OTP sent by SMS. Enter the 6-digit code below.","success")}catch(err){try{recaptchaVerifier?.clear();recaptchaVerifier=null;resetRecaptcha()}catch(_){}message("otpMessage",`Could not send OTP (${err.code||"error"}). Check Firebase Phone sign-in, SMS region and authorized domain settings.`,"error")}finally{b.disabled=false}});
-$("verifyOtpBtn").addEventListener("click",async()=>{const code=$("otpCode").value.trim();if(!otpConfirmation||!/^[0-9]{6}$/.test(code)){message("otpMessage","Enter the 6-digit OTP received by SMS.","error");return}const b=$("verifyOtpBtn");b.disabled=true;try{const result=await otpConfirmation.confirm(code);verifiedMobile=result.user.phoneNumber?.replace(/^\+91/,"")||$("mobile").value.trim();if(verifiedMobile!==$("mobile").value.trim())throw new Error("Verified number does not match the complaint mobile number.");message("otpMessage","Mobile number verified successfully. You can now submit your complaint.","success");$("submitBtn").disabled=false;$("otpCode").disabled=true;b.textContent="Verified";b.disabled=true}catch(err){message("otpMessage",`OTP verification failed: ${err.message||err.code||"Please check the code and try again."}`,"error");b.disabled=false}});
+$("verifyOtpBtn").addEventListener("click",async()=>{const code=$("otpCode").value.trim();if(!otpConfirmation||!/^[0-9]{6}$/.test(code)){message("otpMessage","Enter the 6-digit OTP received by SMS.","error");return}const b=$("verifyOtpBtn");b.disabled=true;try{const result=await otpConfirmation.confirm(code);verifiedMobile=result.user.phoneNumber?.replace(/^\+91/,"")||$("mobile").value.trim();if(verifiedMobile!==$("mobile").value.trim())throw new Error("Verified number does not match the complaint mobile number.");message("otpMessage","Mobile number verified successfully. Please complete the complaint details below.","success");$("complaintDetails").disabled=false;$("submitBtn").disabled=false;$("otpCode").disabled=true;b.textContent="Verified";b.disabled=true}catch(err){message("otpMessage",`OTP verification failed: ${err.message||err.code||"Please check the code and try again."}`,"error");b.disabled=false}});
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
-$("submitBtn").disabled=true;
+$("submitBtn").disabled=true;$("complaintDetails").disabled=true;
 $("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter});
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
@@ -149,7 +151,7 @@ $("complaintForm").addEventListener("submit",async e=>{
   }
   await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
   message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Please save this number for reference.`,"success");
-  $("complaintForm").reset();verifiedMobile="";otpConfirmation=null;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("otpCode").disabled=false;$("verifyOtpBtn").disabled=false;$("verifyOtpBtn").textContent="Verify OTP";$("submitBtn").disabled=true;
+  $("complaintForm").reset();verifiedMobile="";otpConfirmation=null;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("otpCode").disabled=false;$("verifyOtpBtn").disabled=false;$("verifyOtpBtn").textContent="Verify OTP";$("complaintDetails").disabled=true;$("submitBtn").disabled=true;
  }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
  finally{b.disabled=false;b.textContent="Submit complaint"}
 });
