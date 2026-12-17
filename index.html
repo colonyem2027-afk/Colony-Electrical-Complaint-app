@@ -34,7 +34,7 @@ button.full{width:100%;margin-top:18px}
 .complaint:last-child{border-bottom:0}
 .complaint p{margin:6px 0;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
-.delete-mark{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #f0c98a;border-radius:9px;background:#fff8e9;color:#704b0b;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto}.delete-mark label{display:inline;margin:0;font-weight:600;font-size:13px;cursor:pointer}
+.delete-mark{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 0;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.4}.delete-mark input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--blue);cursor:pointer}.delete-mark label{display:inline;margin:0;font-weight:700;font-size:14px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px 24px}
 footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
@@ -87,8 +87,8 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
 <div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
-<p class="intro">Complaints are grouped by the date they were submitted. After reviewing a complaint, tick “Complaint viewed — delete now” to permanently delete it immediately.</p>
-<p class="small">Please review the complaint before ticking the delete checkbox. Deletion is permanent and cannot be undone.</p>
+<p class="intro">Complaints are grouped by the date they were submitted. Tick the “Delete complaint” checkbox to permanently delete a complaint immediately.</p>
+<p class="small">Deletion is immediate and permanent. Deleted complaints cannot be recovered.</p>
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
@@ -195,12 +195,11 @@ async function loadComplaints(){
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
     <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
-    <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete complaint immediately"><label for="delete-complaint-${esc(item.id)}">Complaint viewed — delete now (permanent)</label></div>`;
+    <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete complaint immediately"><label for="delete-complaint-${esc(item.id)}">Delete complaint immediately</label></div>`;
     const deleteBox=el.querySelector('input[type="checkbox"]');
     deleteBox.addEventListener("change",async()=>{
       if(!deleteBox.checked)return;
-      const confirmed=confirm(`Permanently delete complaint ${c.complaintNo||""}? This cannot be undone.`);
-      if(!confirmed){deleteBox.checked=false;return;}
+      // Delete immediately as soon as the staff member ticks the checkbox.
       deleteBox.disabled=true;
       try{
         await deleteDoc(doc(db,"complaints",item.id));
