@@ -87,18 +87,18 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
 <div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
-<p class="intro">Complaints are grouped by the date they were submitted. Tick “Mark for deletion” to schedule a complaint for automatic deletion after 24 hours.</p>
-<p class="small">Automatic deletion requires enabling Firestore Time-to-Live (TTL) for the <b>expireAt</b> field in the <b>complaints</b> collection. Firestore deletion is automatic but may occur some time after the 24-hour expiry, not at the exact second.</p>
+<p class="intro">Complaints are grouped by the date they were submitted. After reviewing a complaint, tick “Complaint viewed — delete now” to permanently delete it immediately.</p>
+<p class="small">Please review the complaint before ticking the delete checkbox. Deletion is permanent and cannot be undone.</p>
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
-<section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="./MAHAGENCO-Colony-Complaint.apk" download>Download Android App (APK)</a></section>
+<section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
 <footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,updateDoc,Timestamp,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -192,23 +192,24 @@ async function loadComplaints(){
    items.forEach((item,index)=>{
     const c=item.data,el=document.createElement("article");el.className="complaint";
     const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
-    const marked=!!c.markedForDeletion;
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
     <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
-    <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
-    const markBox=el.querySelector('input[type="checkbox"]');
-    markBox.addEventListener("change",async()=>{
-      markBox.disabled=true;
+    <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete complaint immediately"><label for="delete-complaint-${esc(item.id)}">Complaint viewed — delete now (permanent)</label></div>`;
+    const deleteBox=el.querySelector('input[type="checkbox"]');
+    deleteBox.addEventListener("change",async()=>{
+      if(!deleteBox.checked)return;
+      const confirmed=confirm(`Permanently delete complaint ${c.complaintNo||""}? This cannot be undone.`);
+      if(!confirmed){deleteBox.checked=false;return;}
+      deleteBox.disabled=true;
       try{
-        if(markBox.checked){
-          const expiry=Timestamp.fromMillis(Date.now()+24*60*60*1000);
-          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:true,markedAt:serverTimestamp(),expireAt:expiry});
-        }else{
-          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:false,markedAt:deleteField(),expireAt:deleteField()});
-        }
+        await deleteDoc(doc(db,"complaints",item.id));
         await loadComplaints();
-      }catch(err){markBox.checked=marked;markBox.disabled=false;alert("Could not update deletion mark. Check Firestore rules and try again.");}
+      }catch(err){
+        deleteBox.checked=false;
+        deleteBox.disabled=false;
+        alert(`Could not delete complaint (${err.code||"error"}). Check Firestore Security Rules: the authenticated staff account must be allowed to delete complaint documents.`);
+      }
     });
     content.appendChild(el);
    });
