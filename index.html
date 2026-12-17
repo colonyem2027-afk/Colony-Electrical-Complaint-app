@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="manifest" href="./manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b70">
 <meta name="description" content="Official Colony Electrical Maintenance Complaint Management App – KGSC Pophali">
+<link rel="manifest" href="./manifest.json">
 <title>MAHAGENCO Colony Electrical Complaint</title>
 <style>
 :root{--navy:#123b70;--blue:#145cc0;--bg:#f2f5fa;--ink:#172b45;--muted:#65758a;--line:#dbe3ed}
@@ -34,13 +34,14 @@ button.full{width:100%;margin-top:18px}
 .complaint:last-child{border-bottom:0}
 .complaint p{margin:6px 0;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
-.delete-mark{display:flex;align-items:center;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #efb5b5;border-radius:9px;background:#fff1f1;color:#922626;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#c62828}.delete-mark label{display:inline;margin:0;font-weight:700;font-size:13px;cursor:pointer}
+.delete-mark{display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid #f0c98a;border-radius:9px;background:#fff8e9;color:#704b0b;font-size:13px;line-height:1.45}.delete-mark input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto}.delete-mark label{display:inline;margin:0;font-weight:600;font-size:13px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px}#creatorCredit{font-weight:700;color:var(--navy);margin-top:7px}.otp-gate{max-width:460px;margin:9vh auto;padding:22px;background:#fff;border-radius:16px;box-shadow:0 3px 15px #102b4b18}.otp-gate h2{text-align:center}.otp-gate .intro{text-align:center}.otp-gate button{width:100%;margin-top:14px}#recaptcha-container{display:flex;justify-content:center;margin-top:14px;overflow:hidden}
 @media(max-width:480px){.card{padding:17px}.container{margin-top:14px}header{padding-top:25px}.day-heading{font-size:14px}}
 </style>
 </head>
 <body>
+<div id="appShell">
 <header>
 <button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
@@ -56,6 +57,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
+<div class="otp-inline" id="otpInline">
+<div id="recaptcha-container"></div>
+<button class="full secondary" id="sendOtpBtn" type="button">Send SMS OTP</button>
+<div id="otpEntry" class="hidden">
+<label for="otpCode">Enter SMS OTP</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP">
+<button class="full" id="verifyOtpBtn" type="button">Verify OTP</button>
+</div>
+<div id="otpMessage" class="notice hidden" role="status" aria-live="polite"></div>
+</div>
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
@@ -85,16 +95,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 12px 24px
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
 <div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
-<p class="intro">Complaints are grouped by the date they were submitted. Tick “Delete Complaint” to immediately delete that complaint from the database.</p>
+<p class="intro">Complaints are grouped by the date they were submitted. Tick “Mark for deletion” to schedule a complaint for automatic deletion after 24 hours.</p>
+<p class="small">Automatic deletion requires enabling Firestore Time-to-Live (TTL) for the <b>expireAt</b> field in the <b>complaints</b> collection. Firestore deletion is automatic but may occur some time after the 24-hour expiry, not at the exact second.</p>
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
-<footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali</footer>
+<footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<br><div id="creatorCredit">Created by Mrudul D. Gavande</div></footer>
+</div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,updateDoc,Timestamp,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -106,7 +118,7 @@ const firebaseConfig={
 };
 const $=id=>document.getElementById(id);
 const ready=Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith("PASTE_"));
-let auth=null,db=null,resendingVerification=false;
+let auth=null,db=null,resendingVerification=false,phoneAuth=null,recaptchaVerifier=null,otpConfirmation=null,verifiedMobile="";
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -115,11 +127,18 @@ function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").c
 function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
-if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
+if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);const phoneApp=initializeApp(firebaseConfig,"residentPhoneAuth");phoneAuth=getAuth(phoneApp)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error");message("otpMessage","Firebase initialization failed. Please check the Firebase configuration.","error")}}
+function resetRecaptcha(){try{if(recaptchaVerifier){recaptchaVerifier.clear();recaptchaVerifier=null}$("recaptcha-container").innerHTML="";recaptchaVerifier=new RecaptchaVerifier(phoneAuth,"recaptcha-container",{size:"normal"});recaptchaVerifier.render()}catch(err){message("otpMessage","Could not load security verification. Refresh the page and try again.","error")}}
+if(phoneAuth)resetRecaptcha();
+$("mobile").addEventListener("input",()=>{if(verifiedMobile && $("mobile").value.trim()!==verifiedMobile){verifiedMobile="";otpConfirmation=null;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("submitBtn").disabled=true;message("otpMessage","Mobile number changed. Please verify the new number by SMS OTP.","error")} });
+$("sendOtpBtn").addEventListener("click",async()=>{const mobile=$("mobile").value.trim();if(!/^[0-9]{10}$/.test(mobile)){message("otpMessage","Please enter a valid 10-digit mobile number.","error");return}const b=$("sendOtpBtn");b.disabled=true;message("otpMessage","Sending SMS OTP…");try{if(!recaptchaVerifier)resetRecaptcha();otpConfirmation=await signInWithPhoneNumber(phoneAuth,"+91"+mobile,recaptchaVerifier);$("otpEntry").classList.remove("hidden");message("otpMessage","OTP sent by SMS. Enter the 6-digit code below.","success")}catch(err){try{recaptchaVerifier?.clear();recaptchaVerifier=null;resetRecaptcha()}catch(_){}message("otpMessage",`Could not send OTP (${err.code||"error"}). Check Firebase Phone sign-in, SMS region and authorized domain settings.`,"error")}finally{b.disabled=false}});
+$("verifyOtpBtn").addEventListener("click",async()=>{const code=$("otpCode").value.trim();if(!otpConfirmation||!/^[0-9]{6}$/.test(code)){message("otpMessage","Enter the 6-digit OTP received by SMS.","error");return}const b=$("verifyOtpBtn");b.disabled=true;try{const result=await otpConfirmation.confirm(code);verifiedMobile=result.user.phoneNumber?.replace(/^\+91/,"")||$("mobile").value.trim();if(verifiedMobile!==$("mobile").value.trim())throw new Error("Verified number does not match the complaint mobile number.");message("otpMessage","Mobile number verified successfully. You can now submit your complaint.","success");$("submitBtn").disabled=false;$("otpCode").disabled=true;b.textContent="Verified";b.disabled=true}catch(err){message("otpMessage",`OTP verification failed: ${err.message||err.code||"Please check the code and try again."}`,"error");b.disabled=false}});
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
+$("submitBtn").disabled=true;
 $("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter});
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
+ if(!verifiedMobile || verifiedMobile!==$("mobile").value.trim()){message("result","Please verify your mobile number using SMS OTP before submitting the complaint.","error");return}
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
@@ -130,7 +149,7 @@ $("complaintForm").addEventListener("submit",async e=>{
   }
   await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
   message("result",`Complaint submitted successfully. Your complaint number is ${complaintNo}. Please save this number for reference.`,"success");
-  $("complaintForm").reset();
+  $("complaintForm").reset();verifiedMobile="";otpConfirmation=null;$("otpEntry").classList.add("hidden");$("otpCode").value="";$("otpCode").disabled=false;$("verifyOtpBtn").disabled=false;$("verifyOtpBtn").textContent="Verify OTP";$("submitBtn").disabled=true;
  }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
  finally{b.disabled=false;b.textContent="Submit complaint"}
 });
@@ -188,22 +207,23 @@ async function loadComplaints(){
    items.forEach((item,index)=>{
     const c=item.data,el=document.createElement("article");el.className="complaint";
     const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
+    const marked=!!c.markedForDeletion;
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
     <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
-    <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete this complaint"><label for="delete-complaint-${esc(item.id)}">Delete Complaint — ticking this box will permanently delete this complaint immediately.</label></div>`;
-    const deleteBox=el.querySelector('input[type="checkbox"]');
-    deleteBox.addEventListener("change",async()=>{
-      if(!deleteBox.checked)return;
-      deleteBox.disabled=true;
+    <div class="delete-mark"><input type="checkbox" id="mark-delete-${esc(item.id)}" ${marked?"checked":""} aria-label="Mark complaint for deletion"><label for="mark-delete-${esc(item.id)}">${marked?"Marked for automatic deletion after 24 hours. Untick to cancel before deletion.":"Mark for deletion — this complaint will be scheduled for automatic deletion after 24 hours."}</label></div>`;
+    const markBox=el.querySelector('input[type="checkbox"]');
+    markBox.addEventListener("change",async()=>{
+      markBox.disabled=true;
       try{
-        await deleteDoc(doc(db,"complaints",item.id));
+        if(markBox.checked){
+          const expiry=Timestamp.fromMillis(Date.now()+24*60*60*1000);
+          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:true,markedAt:serverTimestamp(),expireAt:expiry});
+        }else{
+          await updateDoc(doc(db,"complaints",item.id),{markedForDeletion:false,markedAt:deleteField(),expireAt:deleteField()});
+        }
         await loadComplaints();
-      }catch(err){
-        deleteBox.checked=false;
-        deleteBox.disabled=false;
-        alert("Could not delete complaint. Check Firestore Security Rules and confirm that the signed-in staff account has delete permission.");
-      }
+      }catch(err){markBox.checked=marked;markBox.disabled=false;alert("Could not update deletion mark. Check Firestore rules and try again.");}
     });
     content.appendChild(el);
    });
