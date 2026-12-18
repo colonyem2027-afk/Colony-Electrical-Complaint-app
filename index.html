@@ -128,10 +128,24 @@ function meterReadingWindow(){
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
  return day>=25&&day<=lastDay;
 }
+const meterReadingRestrictionMessage="Meter Reading / मीटर रीडिंग फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.";
+function mentionsMeterReading(text){
+ const value=String(text||"").toLocaleLowerCase("en-IN").normalize("NFC");
+ return /meter\s*reading|meterreading|मीटर\s*रीडिंग|मीटररीडिंग|मीटर\s*रिडिंग|मीटररिडिंग|मिटर\s*रीडिंग|मिटररीडिंग|मिटर\s*रिडिंग|मिटररिडिंग/u.test(value);
+}
+let meterMentionAlertShown=false;
+$("description").addEventListener("input",()=>{
+ const mentioned=mentionsMeterReading($("description").value);
+ if(!mentioned){meterMentionAlertShown=false;return}
+ if(!meterReadingWindow()&&!meterMentionAlertShown){
+  meterMentionAlertShown=true;
+  alert(meterReadingRestrictionMessage);
+ }
+});
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&!meterReadingWindow()){
-  alert("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.");
+  alert(meterReadingRestrictionMessage);
   $("category").value="";
   $("meterReadingFields").classList.add("hidden");
   $("meterReading").required=false;
@@ -142,6 +156,10 @@ $("category").addEventListener("change",()=>{
 });
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
+ if(!meterReadingWindow()&&mentionsMeterReading($("description").value)){
+  alert(meterReadingRestrictionMessage);
+  return;
+ }
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
