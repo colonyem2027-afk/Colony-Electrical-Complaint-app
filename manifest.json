@@ -6,7 +6,7 @@
   "orientation": "portrait",
   "scope": "./",
   "short_name": "MAHAGENCO COMPLAINT",
-  "start_url": "./",
+  "start_url": "./index.html",
   "theme_color": "#123b70",
   "description": "Official Colony Electrical Maintenance Complaint Management APP-KGSC Pophali",
   "icons": [
@@ -18,4 +18,3 @@
     }
   ]
 }
-
