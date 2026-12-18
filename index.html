@@ -60,7 +60,8 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
-<select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option>Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<div id="meterReadingAvailability" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="meterReadingFields" class="hidden">
 <label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
@@ -121,7 +122,24 @@ $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerif
 $("backToPublicBtn").addEventListener("click",showPublic);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
-$("category").addEventListener("change",()=>{const isMeter=$("category").value==="Meter Reading";$("meterReadingFields").classList.toggle("hidden",!isMeter);$("meterReading").required=isMeter});
+function meterReadingWindow(){
+ const now=new Date();
+ const day=now.getDate();
+ const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+ return day>=25&&day<=lastDay;
+}
+$("category").addEventListener("change",()=>{
+ const isMeter=$("category").value==="Meter Reading";
+ if(isMeter&&!meterReadingWindow()){
+  alert("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.");
+  $("category").value="";
+  $("meterReadingFields").classList.add("hidden");
+  $("meterReading").required=false;
+  return;
+ }
+ $("meterReadingFields").classList.toggle("hidden",!isMeter);
+ $("meterReading").required=isMeter;
+});
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
@@ -129,6 +147,7 @@ $("complaintForm").addEventListener("submit",async e=>{
   const complaintNo=newNumber();
   let meterReading="";
   if($("category").value==="Meter Reading"){
+   if(!meterReadingWindow())throw new Error("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.");
    meterReading=$("meterReading").value.trim();
    if(!meterReading)throw new Error("Please enter the meter reading.");
   }
