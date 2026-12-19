@@ -4,30 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b70">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="MAHAGENCO Complaint">
 <meta name="description" content="Official Colony Electrical Maintenance Complaint Management App – KGSC Pophali">
 <link rel="manifest" href="./manifest.json">
 <title>MAHAGENCO Colony Electrical Complaint</title>
 <style>
-:root{--navy:#123b70;--blue:#145cc0;--bg:#f2f5fa;--ink:#172b45;--muted:#65758a;--line:#dbe3ed}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:relative;background:linear-gradient(120deg,#123b70,#1b5798);color:#fff;padding:25px 62px 25px 16px;text-align:center}
-header h1{font-size:clamp(20px,4vw,28px);margin:0 0 7px}header p{margin:0;font-size:14px}
+:root{--navy:#123b70;--blue:#145cc0;--bg:#eef3f9;--ink:#172b45;--muted:#65758a;--line:#dbe3ed;--surface:#fff}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#e7eef8 0,#f4f7fb 260px);color:var(--ink);min-height:100vh}
+header{position:relative;background:linear-gradient(135deg,#0d2f5c,#1456a0 68%,#2877c7);color:#fff;padding:20px 72px 24px 16px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 8px 24px #123b7028}
+.brand-mark{width:54px;height:54px;object-fit:cover;border-radius:15px;background:#fff;padding:2px;box-shadow:0 3px 12px #001b3b40;margin:0 auto 9px;display:block}
+header h1{font-size:clamp(19px,4.5vw,25px);line-height:1.2;margin:0 0 7px;font-weight:800;letter-spacing:.1px}header p{margin:0;font-size:12px;opacity:.9;letter-spacing:.25px}
+/* App opening screen */
+#appSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,#286db0 0,#123b70 52%,#092444 100%);color:#fff;transition:opacity .45s ease,visibility .45s ease}
+#appSplash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
+#appSplash img{width:min(66vw,245px);height:min(66vw,245px);object-fit:cover;border-radius:28px;background:#fff;padding:5px;box-shadow:0 12px 36px #00152e70;margin-bottom:22px}
+#appSplash h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 8px;max-width:340px}
+#appSplash p{font-size:13px;opacity:.88;margin:0 0 25px}
+.splash-loader{width:42px;height:42px;border:3px solid #ffffff45;border-top-color:#fff;border-radius:50%;animation:splashspin .85s linear infinite}
+@keyframes splashspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash-loader{animation:none}#appSplash{transition:none}}
 .staff-icon{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid #ffffff80;color:#fff;padding:8px 9px;border-radius:10px;font-size:11px;min-width:58px}
 .staff-icon svg{width:23px;height:23px;display:block}
-.container{max-width:760px;margin:22px auto;padding:0 14px 30px}
-.card{background:#fff;padding:22px;border-radius:16px;margin-bottom:18px;box-shadow:0 3px 15px #102b4b12}
+.container{max-width:620px;margin:20px auto;padding:0 14px 28px}
+.card{background:var(--surface);padding:22px;border:1px solid #e5ebf3;border-radius:20px;margin-bottom:16px;box-shadow:0 8px 26px #102b4b0d}
 h2{font-size:20px;color:var(--navy);margin:0 0 8px}
 .intro,.small{font-size:14px;color:var(--muted);line-height:1.55}
 label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
 textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #9fc5fa;border-color:var(--blue)}
-button{padding:12px 17px;background:var(--blue);color:#fff;border:0;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer}
+button{padding:14px 18px;background:linear-gradient(135deg,#145cc0,#1c70d0);color:#fff;border:0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #145cc025}
 button:disabled{opacity:.55;cursor:wait}button.secondary{background:#52677f}button.light{background:#e8eef7;color:var(--navy)}
-button.full{width:100%;margin-top:18px}
+button.full{width:100%;margin-top:18px;min-height:49px}
 .hidden{display:none!important}.notice{padding:13px;border-radius:9px;margin-top:14px;background:#eef5ff;color:#174477;overflow-wrap:anywhere}
 .notice.success{background:#e8f7ed;color:#176336}.notice.error{background:#fff0f0;color:#9a2525}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
@@ -43,10 +49,28 @@ button.full{width:100%;margin-top:18px}
 footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px 24px}
 footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 .apk-download{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;padding:13px 17px;border-radius:9px;font-size:15px;font-weight:700;margin-top:12px}
-@media(max-width:480px){.card{padding:17px}.container{margin-top:14px}header{padding-top:25px}.day-heading{font-size:14px}}
+@media(max-width:480px){.card{padding:18px;border-radius:18px}.container{margin-top:14px}header{padding-top:18px}.day-heading{font-size:14px}input,select,textarea{border-radius:12px;padding:14px}.staff-icon{right:10px;top:12px}}
+
+/* Custom Meter Reading popup: no browser/domain title */
+#meterReadingModal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.58)}
+#meterReadingModal.show{display:flex}
+#meterReadingModal .meter-modal-card{width:min(100%,520px);background:#fff;border-radius:24px;padding:30px 28px 22px;box-shadow:0 18px 55px rgba(0,0,0,.28);text-align:left}
+#meterReadingModal .meter-modal-message{margin:0;color:#26364b;font-size:clamp(18px,4.5vw,21px);font-weight:800;line-height:1.85;letter-spacing:.15px;white-space:normal}
+#meterReadingModal .meter-modal-actions{display:flex;justify-content:flex-end;margin-top:26px}
+#meterReadingModal .meter-modal-ok{min-width:92px;border:0;border-radius:12px;padding:12px 24px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+#meterReadingModal .meter-modal-ok:focus{outline:3px solid #8bbcff;outline-offset:3px}
+@media(max-width:480px){#meterReadingModal{padding:16px}#meterReadingModal .meter-modal-card{padding:25px 22px 20px;border-radius:22px}#meterReadingModal .meter-modal-message{font-size:19px;line-height:1.9}}
+
 </style>
 </head>
 <body>
+<div id="appSplash" role="status" aria-label="Opening MAHAGENCO Colony Electrical Complaint App">
+<img src="./app-logo.png" alt="MAHAGENCO Colony Electrical Complaint App logo">
+<img class="brand-mark" src="./app-logo.png" alt="App logo">
+<h1>MAHAGENCO Colony Electrical Complaint</h1>
+<p>Colony Electrical Maintenance Section · KGSC, Pophali</p>
+<div class="splash-loader" aria-hidden="true"></div>
+</div>
 <header>
 <button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
@@ -64,10 +88,10 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
-<select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
+<select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
 <div id="meterReadingAvailability" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="meterReadingFields" class="hidden">
-<label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
+<label for="meterReading">Meter Reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
@@ -97,9 +121,29 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
-<section class="container" id="apkDownloadSection" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
+<section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
 <footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
+<div id="meterReadingModal" role="dialog" aria-modal="true" aria-labelledby="meterReadingModalMessage" aria-hidden="true">
+  <div class="meter-modal-card">
+    <p id="meterReadingModalMessage" class="meter-modal-message">Meter Reading फक्त प्रत्येक महिन्याच्या २५ तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.</p>
+    <div class="meter-modal-actions"><button id="meterReadingModalOk" class="meter-modal-ok" type="button">OK</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const startedAt = Date.now();
+  const hideSplash = () => {
+    const splash = document.getElementById('appSplash');
+    if (!splash) return;
+    const remaining = Math.max(0, 5000 - (Date.now() - startedAt));
+    setTimeout(() => splash.classList.add('splash-hide'), remaining);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
+  else hideSplash();
+})();
+</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -119,9 +163,9 @@ let auth=null,db=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("apkDownloadSection").classList.remove("hidden")}
-function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
-function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
+function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden")}
+function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
+function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
@@ -130,29 +174,31 @@ function meterReadingWindow(){
  const now=new Date();
  const day=now.getDate();
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
- return day>=25&&day<=lastDay;
+ return day>=25 && day<=lastDay;
 }
-const meterReadingRestrictionMessage="Meter Reading / मीटर रीडिंग फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.";
-function mentionsMeterReading(text){
- const value=String(text||"").toLocaleLowerCase("en-IN").normalize("NFC");
- return /meter\s*reading|meterreading|मीटर\s*रीडिंग|मीटररीडिंग|मीटर\s*रिडिंग|मीटररिडिंग|मिटर\s*रीडिंग|मिटररीडिंग|मिटर\s*रिडिंग|मिटररिडिंग/u.test(value);
+function showMeterReadingPopup(){
+ const modal=$("meterReadingModal");
+ modal.classList.add("show");
+ modal.setAttribute("aria-hidden","false");
+ $("meterReadingModalOk").focus();
 }
-let meterMentionAlertShown=false;
-$("description").addEventListener("input",()=>{
- const mentioned=mentionsMeterReading($("description").value);
- if(!mentioned){meterMentionAlertShown=false;return}
- if(!meterReadingWindow()&&!meterMentionAlertShown){
-  meterMentionAlertShown=true;
-  alert(meterReadingRestrictionMessage);
- }
+function closeMeterReadingPopup(){
+ const modal=$("meterReadingModal");
+ modal.classList.remove("show");
+ modal.setAttribute("aria-hidden","true");
+ $("category").focus();
+}
+$("meterReadingModalOk").addEventListener("click",closeMeterReadingPopup);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape" && $("meterReadingModal").classList.contains("show")) closeMeterReadingPopup();
 });
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&!meterReadingWindow()){
-  alert(meterReadingRestrictionMessage);
   $("category").value="";
   $("meterReadingFields").classList.add("hidden");
   $("meterReading").required=false;
+  showMeterReadingPopup();
   return;
  }
  $("meterReadingFields").classList.toggle("hidden",!isMeter);
@@ -160,16 +206,12 @@ $("category").addEventListener("change",()=>{
 });
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
- if(!meterReadingWindow()&&mentionsMeterReading($("description").value)){
-  alert(meterReadingRestrictionMessage);
-  return;
- }
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
   let meterReading="";
   if($("category").value==="Meter Reading"){
-   if(!meterReadingWindow())throw new Error("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.");
+   if(!meterReadingWindow()){showMeterReadingPopup();throw new Error("Meter Reading is available only from the 25th through the last day of each month.");}
    meterReading=$("meterReading").value.trim();
    if(!meterReading)throw new Error("Please enter the meter reading.");
   }
@@ -259,16 +301,6 @@ async function loadComplaints(){
 }
 $("refreshBtn").addEventListener("click",loadComplaints);
 $("logoutBtn").addEventListener("click",async()=>{if(auth)await signOut(auth);showPublic();message("result","Staff has been logged out.","success")});
-</script>
-<script>
-// Register the PWA service worker so the app can be installed and launched standalone.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err =>
-      console.error('Service worker registration failed:', err)
-    );
-  });
-}
 </script>
 </body>
 </html>
