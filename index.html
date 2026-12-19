@@ -65,6 +65,10 @@ button.full{width:100%;margin-top:18px;min-height:49px}
 .notice-modal-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:17px;font-weight:700;color:#26364b;margin:0}
 .notice-modal-card .notice-date{font-size:13px;color:#68778b;margin:0 0 12px;font-weight:600}
 .notice-modal-card button{display:block;margin:20px 0 0 auto;min-width:90px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.confirm-actions button{margin:0;min-width:100px}
+.confirm-cancel{background:#e8eef7!important;color:#26364b!important}
+.confirm-ok{background:#b91c1c!important;color:#fff!important}
 @media(prefers-reduced-motion:reduce){.notice-ticker-track{animation:none;white-space:normal;min-width:0}}
 footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px 24px}
 footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
@@ -161,6 +165,16 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
 <footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
+<div id="closeNoticeConfirm" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="closeNoticeConfirmTitle" aria-hidden="true">
+  <div class="notice-modal-card">
+    <h2 id="closeNoticeConfirmTitle">सूचना बंद करायची आहे?</h2>
+    <p>प्रकाशित सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून बंद करायची आहे का?</p>
+    <div class="confirm-actions">
+      <button id="cancelCloseNotice" class="confirm-cancel" type="button">रद्द करा</button>
+      <button id="confirmCloseNotice" class="confirm-ok" type="button">होय, बंद करा</button>
+    </div>
+  </div>
+</div>
 <div id="noticeModal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" aria-hidden="true">
   <div class="notice-modal-card">
     <h2 id="noticeModalTitle">सूचना</h2>
@@ -262,10 +276,25 @@ $("toggleNoticeEditor").addEventListener("click",()=>{
  $("toggleNoticeEditor").textContent=form.classList.contains("hidden")?"सूचना टाका":"फॉर्म बंद करा";
  if(!form.classList.contains("hidden")&&!$("noticeDate").value)$("noticeDate").value=new Date().toISOString().slice(0,10);
 });
-$("closePublishedNoticeBtn").addEventListener("click",async()=>{
+function openCloseNoticeConfirm(){
+ $("closeNoticeConfirm").classList.add("show");
+ $("closeNoticeConfirm").setAttribute("aria-hidden","false");
+ $("cancelCloseNotice").focus();
+}
+function hideCloseNoticeConfirm(){
+ $("closeNoticeConfirm").classList.remove("show");
+ $("closeNoticeConfirm").setAttribute("aria-hidden","true");
+}
+$("cancelCloseNotice").addEventListener("click",hideCloseNoticeConfirm);
+$("closeNoticeConfirm").addEventListener("click",e=>{if(e.target===$("closeNoticeConfirm"))hideCloseNoticeConfirm()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("closeNoticeConfirm").classList.contains("show"))hideCloseNoticeConfirm()});
+$("closePublishedNoticeBtn").addEventListener("click",()=>{
  if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना बंद करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
+ openCloseNoticeConfirm();
+});
+$("confirmCloseNotice").addEventListener("click",async()=>{
+ hideCloseNoticeConfirm();
  const btn=$("closePublishedNoticeBtn");
- if(!confirm("प्रकाशित सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून बंद करायची आहे का?"))return;
  btn.disabled=true;btn.textContent="सूचना बंद होत आहे…";
  try{
   const snap=await getDocs(collection(db,"notices"));
