@@ -11,17 +11,7 @@
 :root{--navy:#123b70;--blue:#145cc0;--bg:#eef3f9;--ink:#172b45;--muted:#65758a;--line:#dbe3ed;--surface:#fff}
 *{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#e7eef8 0,#f4f7fb 260px);color:var(--ink);min-height:100vh}
 header{position:relative;background:linear-gradient(135deg,#0d2f5c,#1456a0 68%,#2877c7);color:#fff;padding:20px 72px 24px 16px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 8px 24px #123b7028}
-.brand-mark{width:54px;height:54px;object-fit:cover;border-radius:15px;background:#fff;padding:2px;box-shadow:0 3px 12px #001b3b40;margin:0 auto 9px;display:block}
 header h1{font-size:clamp(19px,4.5vw,25px);line-height:1.2;margin:0 0 7px;font-weight:800;letter-spacing:.1px}header p{margin:0;font-size:12px;opacity:.9;letter-spacing:.25px}
-/* App opening screen */
-#appSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,#286db0 0,#123b70 52%,#092444 100%);color:#fff;transition:opacity .45s ease,visibility .45s ease}
-#appSplash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
-#appSplash img{width:min(66vw,245px);height:min(66vw,245px);object-fit:cover;border-radius:28px;background:#fff;padding:5px;box-shadow:0 12px 36px #00152e70;margin-bottom:22px}
-#appSplash h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 8px;max-width:340px}
-#appSplash p{font-size:13px;opacity:.88;margin:0 0 25px}
-.splash-loader{width:42px;height:42px;border:3px solid #ffffff45;border-top-color:#fff;border-radius:50%;animation:splashspin .85s linear infinite}
-@keyframes splashspin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.splash-loader{animation:none}#appSplash{transition:none}}
 .staff-icon{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid #ffffff80;color:#fff;padding:8px 9px;border-radius:10px;font-size:11px;min-width:58px}
 .staff-icon svg{width:23px;height:23px;display:block}
 .container{max-width:620px;margin:20px auto;padding:0 14px 28px}
@@ -88,12 +78,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 </style>
 </head>
 <body>
-<div id="appSplash" role="status" aria-label="Opening MAHAGENCO Colony Electrical Complaint App">
-<img src="./app-logo.png" alt="MAHAGENCO Colony Electrical Complaint App logo">
-<img class="brand-mark" src="./app-logo.png" alt="App logo">
-<h1>MAHAGENCO Colony Electrical Complaint</h1>
-<p>Colony Electrical Maintenance Section · KGSC, Pophali</p>
-<div class="splash-loader" aria-hidden="true"></div>
+
 </div>
 <header>
 <button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
@@ -190,19 +175,6 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
   </div>
 </div>
 
-<script>
-(() => {
-  const startedAt = Date.now();
-  const hideSplash = () => {
-    const splash = document.getElementById('appSplash');
-    if (!splash) return;
-    const remaining = Math.max(0, 5000 - (Date.now() - startedAt));
-    setTimeout(() => splash.classList.add('splash-hide'), remaining);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
-  else hideSplash();
-})();
-</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
