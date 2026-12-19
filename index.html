@@ -155,7 +155,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
   </div>
 </section>
 </main>
-<section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
+<section id="apkDownloadSection" class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
 <footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
 <div id="closeNoticeConfirm" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="closeNoticeConfirmTitle" aria-hidden="true">
@@ -202,10 +202,10 @@ let auth=null,db=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden")}
-function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
-function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
-function showNoticeManagement(){if(!auth?.currentUser?.emailVerified){showLogin();return}$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.remove("hidden");renderStaffNotice()}
+function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("apkDownloadSection").classList.remove("hidden")}
+function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("staffLoginPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
+function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
+function showNoticeManagement(){if(!auth?.currentUser?.emailVerified){showLogin();return}$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden");renderStaffNotice()}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
 $("openNoticePageBtn").addEventListener("click",showNoticeManagement);
