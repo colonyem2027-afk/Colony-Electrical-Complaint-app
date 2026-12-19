@@ -146,6 +146,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <p class="small">Deletion is immediate and permanent. Deleted complaints cannot be recovered.</p>
 <div class="notice-manage">
   <div class="topline"><h3>🔔 सूचना व्यवस्थापन</h3><button id="toggleNoticeEditor" class="secondary" type="button">सूचना टाका</button></div>
+  <button id="closePublishedNoticeBtn" class="secondary" type="button" style="background:#b91c1c;margin:8px 0 12px">प्रकाशित सूचना बंद करा</button>
   <form id="noticeForm" class="hidden">
     <label for="noticeDate">सूचनेची तारीख</label><input id="noticeDate" type="date" required>
     <label for="noticeText">सूचना / Notice</label><textarea id="noticeText" maxlength="1200" required placeholder="उदा. दिनांक ... रोजी ... परिसरातील वीजपुरवठा ... वाजेपर्यंत बंद राहील."></textarea>
@@ -261,6 +262,21 @@ $("toggleNoticeEditor").addEventListener("click",()=>{
  $("toggleNoticeEditor").textContent=form.classList.contains("hidden")?"सूचना टाका":"फॉर्म बंद करा";
  if(!form.classList.contains("hidden")&&!$("noticeDate").value)$("noticeDate").value=new Date().toISOString().slice(0,10);
 });
+$("closePublishedNoticeBtn").addEventListener("click",async()=>{
+ if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना बंद करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
+ const btn=$("closePublishedNoticeBtn");
+ if(!confirm("प्रकाशित सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून बंद करायची आहे का?"))return;
+ btn.disabled=true;btn.textContent="सूचना बंद होत आहे…";
+ try{
+  const snap=await getDocs(collection(db,"notices"));
+  for(const item of snap.docs){await deleteDoc(doc(db,"notices",item.id));}
+  renderPublicNotice(null);
+  closeNoticeModal();
+  message("noticeAdminMessage","सूचना बंद केली आहे. आता नागरिकांच्या मुख्य स्क्रीनवर ती दिसणार नाही.","success");
+ }catch(err){message("noticeAdminMessage",`सूचना बंद करता आली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,"error")}
+ finally{btn.disabled=false;btn.textContent="प्रकाशित सूचना बंद करा"}
+});
+
 $("noticeForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना प्रकाशित करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
