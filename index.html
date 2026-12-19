@@ -46,6 +46,7 @@ button.full{width:100%;margin-top:18px;min-height:49px}
 .notice-ticker-window:hover .notice-ticker-track{animation-play-state:paused}
 @keyframes notice-marquee{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
 .notice-manage{border:1px solid #f0b6b6;background:#fff8f8;border-radius:14px;padding:15px;margin:16px 0}
+.notice-record{border:1px solid #e4a3a3;background:#fff;border-radius:12px;padding:14px;margin-top:16px}.notice-record h4{margin:0 0 8px;color:#a31313}.notice-record p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:8px 0 12px}.notice-record .notice-date{font-size:13px;color:#65758a}.notice-delete{background:#b91c1c;margin-top:8px}.notice-page-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .notice-manage h3{margin:0 0 10px;color:#b71c1c;font-size:17px}
 .notice-manage .notice-hint{font-size:13px;color:#6b7280;line-height:1.5}
 .notice-modal{position:fixed;inset:0;z-index:11000;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
@@ -129,22 +130,29 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <section class="card hidden" id="dashboard">
 <div class="topline">
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
-<div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
+<div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="openNoticePageBtn" class="secondary" type="button">🔔 सूचना</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
 <p class="intro">Complaints are grouped by the date they were submitted. Tick the “Delete complaint” checkbox to permanently delete a complaint immediately.</p>
 <p class="small">Deletion is immediate and permanent. Deleted complaints cannot be recovered.</p>
-<div class="notice-manage">
-  <div class="topline"><h3>🔔 सूचना व्यवस्थापन</h3><button id="toggleNoticeEditor" class="secondary" type="button">सूचना टाका</button></div>
-  <button id="closePublishedNoticeBtn" class="secondary" type="button" style="background:#b91c1c;margin:8px 0 12px">प्रकाशित सूचना बंद करा</button>
+
+<div id="complaintList" aria-live="polite">Loading complaints…</div>
+</section>
+
+<section class="card hidden" id="noticeManagementPage">
+  <div class="topline"><h2>🔔 सूचना व्यवस्थापन</h2><button id="backToDashboardBtn" class="secondary" type="button">मागे जा</button></div>
+  <p class="intro">येथून नागरिकांसाठी सूचना प्रकाशित करा किंवा सध्याची सूचना हटवा.</p>
+  <button id="toggleNoticeEditor" type="button">सूचना टाका</button>
   <form id="noticeForm" class="hidden">
     <label for="noticeDate">सूचनेची तारीख</label><input id="noticeDate" type="date" required>
-    <label for="noticeText">सूचना / Notice</label><textarea id="noticeText" maxlength="1200" required placeholder="उदा. दिनांक ... रोजी ... परिसरातील वीजपुरवठा ... वाजेपर्यंत बंद राहील."></textarea>
+    <label for="noticeText">सूचना / Notice</label><textarea id="noticeText" maxlength="1200" required placeholder="येथे सूचना लिहा..."></textarea>
     <button class="full" id="publishNoticeBtn" type="submit">सूचना प्रकाशित करा</button>
-    <div id="noticeAdminMessage" class="notice hidden" role="status" aria-live="polite"></div>
   </form>
-  <p class="notice-hint">येथे प्रकाशित केलेली सूचना सर्व नागरिकांच्या Complaint Form खाली लाल रंगाच्या पट्टीमध्ये दिसेल. पट्टीवर क्लिक केल्यास संपूर्ण सूचना उघडेल.</p>
-</div>
-<div id="complaintList" aria-live="polite">Loading complaints…</div>
+  <div id="noticeAdminMessage" class="notice hidden" role="status" aria-live="polite"></div>
+  <div id="staffCurrentNotice" class="notice-record">
+    <h4>सध्या प्रकाशित सूचना</h4>
+    <p id="staffCurrentNoticeContent">सध्या कोणतीही सूचना प्रकाशित केलेली नाही.</p>
+    <button id="deleteCurrentNoticeBtn" class="notice-delete hidden" type="button">सूचना Delete करा</button>
+  </div>
 </section>
 </main>
 <section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
@@ -153,10 +161,10 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <div id="closeNoticeConfirm" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="closeNoticeConfirmTitle" aria-hidden="true">
   <div class="notice-modal-card">
     <h2 id="closeNoticeConfirmTitle">सूचना बंद करायची आहे?</h2>
-    <p>प्रकाशित सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून बंद करायची आहे का?</p>
+    <p>ही सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून कायमची हटवायची आहे का?</p>
     <div class="confirm-actions">
       <button id="cancelCloseNotice" class="confirm-cancel" type="button">रद्द करा</button>
-      <button id="confirmCloseNotice" class="confirm-ok" type="button">होय, बंद करा</button>
+      <button id="confirmCloseNotice" class="confirm-ok" type="button">होय, Delete करा</button>
     </div>
   </div>
 </div>
@@ -194,11 +202,14 @@ let auth=null,db=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden")}
-function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
-function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
+function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden")}
+function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
+function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
+function showNoticeManagement(){if(!auth?.currentUser?.emailVerified){showLogin();return}$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.remove("hidden");renderStaffNotice()}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
+$("openNoticePageBtn").addEventListener("click",showNoticeManagement);
+$("backToDashboardBtn").addEventListener("click",showDashboard);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
 let latestNotice=null,noticeUnsubscribe=null;
@@ -224,6 +235,7 @@ $("noticeTickerOpen").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==
 $("closeNoticeModal").addEventListener("click",closeNoticeModal);
 $("noticeModal").addEventListener("click",e=>{if(e.target===$("noticeModal"))closeNoticeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("noticeModal").classList.contains("show"))closeNoticeModal()});
+let latestNoticeId=null;
 function renderPublicNotice(item){
  latestNotice=item||null;
  const ticker=$("publicNoticeTicker");
@@ -231,15 +243,22 @@ function renderPublicNotice(item){
  ticker.classList.remove("hidden");
  const dateText=formatNoticeDate(item.noticeDate);
  const text=(dateText?dateText+" — ":"")+item.text;
- const track=$("noticeTickerTrack");
- track.innerHTML="";
+ const track=$("noticeTickerTrack");track.innerHTML="";
  for(let i=0;i<2;i++){const span=document.createElement("span");span.textContent=text;track.appendChild(span)}
+}
+function renderStaffNotice(){
+ const box=$("staffCurrentNoticeContent"),del=$("deleteCurrentNoticeBtn");
+ if(!latestNotice){box.textContent="सध्या कोणतीही सूचना प्रकाशित केलेली नाही.";del.classList.add("hidden");return}
+ box.textContent=latestNotice.text||"";
+ const date=formatNoticeDate(latestNotice.noticeDate);
+ if(date)box.textContent=date+"\n"+box.textContent;
+ del.classList.remove("hidden");
 }
 function watchPublicNotice(){
  if(!db||noticeUnsubscribe)return;
  noticeUnsubscribe=onSnapshot(query(collection(db,"notices"),orderBy("createdAt","desc"),limit(1)),snap=>{
-  if(snap.empty){renderPublicNotice(null);return}
-  renderPublicNotice(snap.docs[0].data());
+  if(snap.empty){latestNoticeId=null;renderPublicNotice(null);renderStaffNotice();return}
+  latestNoticeId=snap.docs[0].id;renderPublicNotice(snap.docs[0].data());renderStaffNotice();
  },err=>console.error("Notice loading failed:",err));
 }
 watchPublicNotice();
@@ -260,22 +279,21 @@ function hideCloseNoticeConfirm(){
 $("cancelCloseNotice").addEventListener("click",hideCloseNoticeConfirm);
 $("closeNoticeConfirm").addEventListener("click",e=>{if(e.target===$("closeNoticeConfirm"))hideCloseNoticeConfirm()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("closeNoticeConfirm").classList.contains("show"))hideCloseNoticeConfirm()});
-$("closePublishedNoticeBtn").addEventListener("click",()=>{
- if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना बंद करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
+$("deleteCurrentNoticeBtn").addEventListener("click",()=>{
+ if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना हटवण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
  openCloseNoticeConfirm();
 });
 $("confirmCloseNotice").addEventListener("click",async()=>{
  hideCloseNoticeConfirm();
- const btn=$("closePublishedNoticeBtn");
- btn.disabled=true;btn.textContent="सूचना बंद होत आहे…";
+ const btn=$("deleteCurrentNoticeBtn");
+ btn.disabled=true;btn.textContent="Delete होत आहे…";
  try{
   const snap=await getDocs(collection(db,"notices"));
   for(const item of snap.docs){await deleteDoc(doc(db,"notices",item.id));}
-  renderPublicNotice(null);
-  closeNoticeModal();
-  message("noticeAdminMessage","सूचना बंद केली आहे. आता नागरिकांच्या मुख्य स्क्रीनवर ती दिसणार नाही.","success");
+  latestNoticeId=null;renderPublicNotice(null);renderStaffNotice();closeNoticeModal();
+  message("noticeAdminMessage","सूचना हटवली आहे. आता ती नागरिकांच्या मुख्य स्क्रीनवर दिसणार नाही.","success");
  }catch(err){message("noticeAdminMessage",`सूचना बंद करता आली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,"error")}
- finally{btn.disabled=false;btn.textContent="प्रकाशित सूचना बंद करा"}
+ finally{btn.disabled=false;btn.textContent="सूचना Delete करा"}
 });
 
 $("noticeForm").addEventListener("submit",async e=>{
@@ -284,7 +302,7 @@ $("noticeForm").addEventListener("submit",async e=>{
  const btn=$("publishNoticeBtn");btn.disabled=true;btn.textContent="प्रकाशित होत आहे…";
  try{
   await addDoc(collection(db,"notices"),{noticeDate:$("noticeDate").value,text:$("noticeText").value.trim(),createdAt:serverTimestamp(),createdBy:auth.currentUser.email});
-  $("noticeText").value="";
+  $("noticeText").value="";$("noticeForm").classList.add("hidden");$("toggleNoticeEditor").textContent="सूचना टाका";
   message("noticeAdminMessage","सूचना यशस्वीरित्या प्रकाशित झाली. ती सर्व नागरिकांना दिसेल.","success");
  }catch(err){message("noticeAdminMessage",`सूचना प्रकाशित झाली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,"error")}
  finally{btn.disabled=false;btn.textContent="सूचना प्रकाशित करा"}
