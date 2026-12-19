@@ -46,6 +46,26 @@ button.full{width:100%;margin-top:18px;min-height:49px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
 .delete-mark{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 0;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.4}.delete-mark input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--blue);cursor:pointer}.delete-mark label{display:inline;margin:0;font-weight:700;font-size:14px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+
+/* Public scrolling notice ticker */
+.notice-ticker{margin:14px 0 0;border:2px solid #c62828;border-radius:10px;overflow:hidden;background:#fff5f5;box-shadow:0 3px 12px #8b000018}
+.notice-ticker-head{background:#c62828;color:#fff;font-weight:900;letter-spacing:.5px;padding:8px 12px;text-align:center;font-size:15px}
+.notice-ticker-window{display:flex;align-items:center;overflow:hidden;min-height:48px;cursor:pointer;padding:8px 0;color:#a31313;font-weight:800}
+.notice-ticker-track{display:flex;align-items:center;white-space:nowrap;min-width:max-content;animation:notice-marquee 24s linear infinite}
+.notice-ticker-track span{padding-right:70px;font-size:15px}
+.notice-ticker-window:hover .notice-ticker-track{animation-play-state:paused}
+@keyframes notice-marquee{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.notice-manage{border:1px solid #f0b6b6;background:#fff8f8;border-radius:14px;padding:15px;margin:16px 0}
+.notice-manage h3{margin:0 0 10px;color:#b71c1c;font-size:17px}
+.notice-manage .notice-hint{font-size:13px;color:#6b7280;line-height:1.5}
+.notice-modal{position:fixed;inset:0;z-index:11000;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
+.notice-modal.show{display:flex}
+.notice-modal-card{background:#fff;width:min(100%,560px);max-height:85vh;overflow:auto;border-radius:20px;padding:22px;box-shadow:0 16px 50px #0005}
+.notice-modal-card h2{color:#b71c1c;margin:0 0 12px}
+.notice-modal-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:17px;font-weight:700;color:#26364b;margin:0}
+.notice-modal-card .notice-date{font-size:13px;color:#68778b;margin:0 0 12px;font-weight:600}
+.notice-modal-card button{display:block;margin:20px 0 0 auto;min-width:90px}
+@media(prefers-reduced-motion:reduce){.notice-ticker-track{animation:none;white-space:normal;min-width:0}}
 footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px 24px}
 footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 .apk-download{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;padding:13px 17px;border-radius:9px;font-size:15px;font-weight:700;margin-top:12px}
@@ -96,6 +116,12 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
+<div class="notice-ticker hidden" id="publicNoticeTicker">
+  <div class="notice-ticker-head">सूचना</div>
+  <div class="notice-ticker-window" id="noticeTickerOpen" role="button" tabindex="0" aria-label="पूर्ण सूचना वाचण्यासाठी क्लिक करा">
+    <div class="notice-ticker-track" id="noticeTickerTrack"><span>सूचना उपलब्ध नाही.</span><span>सूचना उपलब्ध नाही.</span></div>
+  </div>
+</div>
 <div id="result" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 
@@ -118,12 +144,30 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 </div>
 <p class="intro">Complaints are grouped by the date they were submitted. Tick the “Delete complaint” checkbox to permanently delete a complaint immediately.</p>
 <p class="small">Deletion is immediate and permanent. Deleted complaints cannot be recovered.</p>
+<div class="notice-manage">
+  <div class="topline"><h3>🔔 सूचना व्यवस्थापन</h3><button id="toggleNoticeEditor" class="secondary" type="button">सूचना टाका</button></div>
+  <form id="noticeForm" class="hidden">
+    <label for="noticeDate">सूचनेची तारीख</label><input id="noticeDate" type="date" required>
+    <label for="noticeText">सूचना / Notice</label><textarea id="noticeText" maxlength="1200" required placeholder="उदा. दिनांक ... रोजी ... परिसरातील वीजपुरवठा ... वाजेपर्यंत बंद राहील."></textarea>
+    <button class="full" id="publishNoticeBtn" type="submit">सूचना प्रकाशित करा</button>
+    <div id="noticeAdminMessage" class="notice hidden" role="status" aria-live="polite"></div>
+  </form>
+  <p class="notice-hint">येथे प्रकाशित केलेली सूचना सर्व नागरिकांच्या Complaint Form खाली लाल रंगाच्या पट्टीमध्ये दिसेल. पट्टीवर क्लिक केल्यास संपूर्ण सूचना उघडेल.</p>
+</div>
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
 </main>
 <section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
 <footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
+<div id="noticeModal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" aria-hidden="true">
+  <div class="notice-modal-card">
+    <h2 id="noticeModalTitle">सूचना</h2>
+    <div id="noticeModalDate" class="notice-date"></div>
+    <p id="noticeModalText"></p>
+    <button id="closeNoticeModal" type="button">बंद करा</button>
+  </div>
+</div>
 <div id="meterReadingModal" role="dialog" aria-modal="true" aria-labelledby="meterReadingModalMessage" aria-hidden="true">
   <div class="meter-modal-card">
     <p id="meterReadingModalMessage" class="meter-modal-message">Meter Reading फक्त प्रत्येक महिन्याच्या २५ तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.</p>
@@ -147,7 +191,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc,onSnapshot,limit}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -170,6 +214,65 @@ $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerif
 $("backToPublicBtn").addEventListener("click",showPublic);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
+let latestNotice=null,noticeUnsubscribe=null;
+function formatNoticeDate(value){
+ if(!value)return "";
+ const d=new Date(value+"T00:00:00");
+ return Number.isNaN(d.getTime())?value:d.toLocaleDateString("mr-IN",{day:"2-digit",month:"long",year:"numeric"});
+}
+function showNoticeModal(){
+ if(!latestNotice)return;
+ $("noticeModalDate").textContent=formatNoticeDate(latestNotice.noticeDate);
+ $("noticeModalText").textContent=latestNotice.text||"";
+ $("noticeModal").classList.add("show");
+ $("noticeModal").setAttribute("aria-hidden","false");
+ $("closeNoticeModal").focus();
+}
+function closeNoticeModal(){
+ $("noticeModal").classList.remove("show");
+ $("noticeModal").setAttribute("aria-hidden","true");
+}
+$("noticeTickerOpen").addEventListener("click",showNoticeModal);
+$("noticeTickerOpen").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showNoticeModal()}});
+$("closeNoticeModal").addEventListener("click",closeNoticeModal);
+$("noticeModal").addEventListener("click",e=>{if(e.target===$("noticeModal"))closeNoticeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("noticeModal").classList.contains("show"))closeNoticeModal()});
+function renderPublicNotice(item){
+ latestNotice=item||null;
+ const ticker=$("publicNoticeTicker");
+ if(!item){ticker.classList.add("hidden");return}
+ ticker.classList.remove("hidden");
+ const dateText=formatNoticeDate(item.noticeDate);
+ const text=(dateText?dateText+" — ":"")+item.text;
+ const track=$("noticeTickerTrack");
+ track.innerHTML="";
+ for(let i=0;i<2;i++){const span=document.createElement("span");span.textContent=text;track.appendChild(span)}
+}
+function watchPublicNotice(){
+ if(!db||noticeUnsubscribe)return;
+ noticeUnsubscribe=onSnapshot(query(collection(db,"notices"),orderBy("createdAt","desc"),limit(1)),snap=>{
+  if(snap.empty){renderPublicNotice(null);return}
+  renderPublicNotice(snap.docs[0].data());
+ },err=>console.error("Notice loading failed:",err));
+}
+watchPublicNotice();
+$("toggleNoticeEditor").addEventListener("click",()=>{
+ const form=$("noticeForm");form.classList.toggle("hidden");
+ $("toggleNoticeEditor").textContent=form.classList.contains("hidden")?"सूचना टाका":"फॉर्म बंद करा";
+ if(!form.classList.contains("hidden")&&!$("noticeDate").value)$("noticeDate").value=new Date().toISOString().slice(0,10);
+});
+$("noticeForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना प्रकाशित करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
+ const btn=$("publishNoticeBtn");btn.disabled=true;btn.textContent="प्रकाशित होत आहे…";
+ try{
+  await addDoc(collection(db,"notices"),{noticeDate:$("noticeDate").value,text:$("noticeText").value.trim(),createdAt:serverTimestamp(),createdBy:auth.currentUser.email});
+  $("noticeText").value="";
+  message("noticeAdminMessage","सूचना यशस्वीरित्या प्रकाशित झाली. ती सर्व नागरिकांना दिसेल.","success");
+ }catch(err){message("noticeAdminMessage",`सूचना प्रकाशित झाली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,"error")}
+ finally{btn.disabled=false;btn.textContent="सूचना प्रकाशित करा"}
+});
+
 function meterReadingWindow(){
  const now=new Date();
  const day=now.getDate();
