@@ -56,6 +56,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;paddi
 footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 .apk-download{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;padding:13px 17px;border-radius:9px;font-size:15px;font-weight:700;margin-top:12px}
 @media(max-width:480px){.card{padding:18px;border-radius:18px}.container{margin-top:14px}header{padding-top:18px}.day-heading{font-size:14px}input,select,textarea{border-radius:12px;padding:14px}.staff-icon{right:10px;top:12px}}
+
+/* Custom Meter Reading popup: no browser/domain title */
+#meterReadingModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.58)}
+#meterReadingModal.show{display:flex}
+#meterReadingModal .meter-modal-card{width:min(100%,520px);background:#fff;border-radius:24px;padding:28px 24px 20px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+#meterReadingModal .meter-modal-message{margin:0;color:#26364b;font-size:clamp(18px,4.5vw,21px);font-weight:700;line-height:1.65}
+#meterReadingModal .meter-modal-actions{display:flex;justify-content:flex-end;margin-top:24px}
+#meterReadingModal .meter-modal-ok{min-width:88px;border:0;border-radius:12px;padding:12px 24px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -65,6 +74,13 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <h1>MAHAGENCO Colony Electrical Complaint</h1>
 <p>Colony Electrical Maintenance Section · KGSC, Pophali</p>
 <div class="splash-loader" aria-hidden="true"></div>
+</div>
+
+<div id="meterReadingModal" role="dialog" aria-modal="true" aria-labelledby="meterReadingModalMessage">
+  <div class="meter-modal-card">
+    <p id="meterReadingModalMessage" class="meter-modal-message">Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल.</p>
+    <div class="meter-modal-actions"><button id="meterReadingModalOk" class="meter-modal-ok" type="button">OK</button></div>
+  </div>
 </div>
 <header>
 <button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
@@ -84,7 +100,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
-<div id="meterReadingAvailability" class="notice" role="status" aria-live="polite"></div>
+<div id="meterReadingAvailability" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="meterReadingFields" class="hidden">
 <label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
@@ -162,20 +178,23 @@ function meterReadingWindow(){
  const now=new Date();
  const day=now.getDate();
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
- const allowed=day>=25 && day<=lastDay;
- const option=$("meterReadingOption");
- option.disabled=!allowed;
- const monthName=now.toLocaleDateString("en-IN",{month:"long"});
- const notice=$("meterReadingAvailability");
- if(allowed){
-  notice.textContent=`Meter Reading नोंदणी सध्या सुरू आहे. ${monthName} महिन्याचे रीडिंग 25 तारखेपासून ${lastDay} तारखेपर्यंत भरता येईल.`;
-  notice.className="notice success";
- }else{
-  notice.textContent=`Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. ${monthName} महिन्यासाठी ही सुविधा ${day<25?"25":"पुढील महिन्याच्या 25"} तारखेपासून उपलब्ध होईल. सध्या Meter Reading नोंदवता येणार नाही.`;
-  notice.className="notice";
- }
- return allowed;
+ return day>=25 && day<=lastDay;
 }
+function showMeterReadingPopup(){
+ $("meterReadingModal").classList.add("show");
+ $("meterReadingModalOk").focus();
+}
+function closeMeterReadingPopup(){
+ $("meterReadingModal").classList.remove("show");
+ $("category").focus();
+}
+$("meterReadingModalOk").addEventListener("click",closeMeterReadingPopup);
+$("meterReadingModal").addEventListener("click",e=>{
+ if(e.target===$("meterReadingModal")) closeMeterReadingPopup();
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape" && $("meterReadingModal").classList.contains("show")) closeMeterReadingPopup();
+});
 meterReadingWindow();
 
 // Validate the mobile number and show a popup if the entered number is invalid.
@@ -199,7 +218,7 @@ $("category").addEventListener("change",()=>{
   $("category").value="";
   $("meterReadingFields").classList.add("hidden");
   $("meterReading").required=false;
-  message("result","Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading नोंदवता येणार नाही.","error");
+  showMeterReadingPopup();
   return;
  }
  $("meterReadingFields").classList.toggle("hidden",!isMeter);
