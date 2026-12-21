@@ -107,7 +107,8 @@ footer .creator{display:flex;align-items:center;justify-content:center;gap:8px;f
 <p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
-<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
+<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" autocomplete="tel" placeholder="Valid 10-digit Indian mobile number">
+<div id="mobileValidation" class="notice hidden" role="alert" aria-live="polite"></div>
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
@@ -116,6 +117,7 @@ footer .creator{display:flex;align-items:center;justify-content:center;gap:8px;f
 <label for="meterReading">Meter Reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
+<div id="languageValidation" class="notice hidden" role="alert" aria-live="polite"></div>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
 <div id="publicNoticeList" class="public-notice-list" aria-live="polite"></div>
@@ -357,9 +359,51 @@ $("category").addEventListener("change",()=>{
  $("meterReadingFields").classList.toggle("hidden",!isMeter);
  $("meterReading").required=isMeter;
 });
+// Validate Indian mobile numbers and block common abusive language in English/Marathi.
+const abusiveTerms = [
+ "fuck","fucking","fucker","motherfucker","shit","bullshit","bitch","bastard","asshole","arsehole","dickhead","dick","cunt","slut","whore","son of a bitch","mother fucker",
+ "भडवा","भडवे","भडवी","भेंचोद","बहनचोद","मादरचोद","मदरचोद","चुतिया","चूतिया","गांडू","गांड","लवडा","लवडे","लवडी","झवाड्या","झव","रांड","रंडी","हरामखोर","हरामी",
+ "bhenchod","behenchod","madarchod","maderchod","chutiya","chutiye","gandu","gaand","lavda","lawda","lavde","randi","haramkhor","harami","jhatu","jhaatu","bhosdike","bsdk"
+];
+function normalizeForModeration(value){
+ return value.toLocaleLowerCase().normalize("NFKC")
+  .replace(/[०-९]/g,ch=>String("०१२३४५६७८९".indexOf(ch)))
+  .replace(/[\u200B-\u200D\uFEFF]/g,"")
+  .replace(/[\s._*\-!@#$%^&()+={}\[\]:;\"'`,.?/\\|~<>]+/g,"");
+}
+function findAbusiveTerm(value){
+ const normalized=normalizeForModeration(value);
+ return abusiveTerms.find(term=>normalized.includes(normalizeForModeration(term)));
+}
+function validateMobile(showMessage=true){
+ const field=$("mobile"),value=field.value.trim();
+ const valid=/^[6-9][0-9]{9}$/.test(value);
+ field.setCustomValidity(value && !valid ? "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9." : "");
+ if(showMessage && value && !valid) message("mobileValidation","Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.","error");
+ else $("mobileValidation").classList.add("hidden");
+ return valid;
+}
+$("mobile").addEventListener("input",()=>{
+ $("mobile").value=$("mobile").value.replace(/\D/g,"").slice(0,10);
+ validateMobile(true);
+});
+function validateDescription(){
+ const bad=findAbusiveTerm($("description").value);
+ if(bad){
+  message("languageValidation","Can't write this type of message. कृपया शिवीगाळ किंवा अपमानास्पद शब्द काढून टाका.","error");
+  return false;
+ }
+ $("languageValidation").classList.add("hidden");
+ return true;
+}
+$("description").addEventListener("input",validateDescription);
+
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
- const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
+ const b=$("submitBtn");
+ if(!validateMobile(true)){message("result","Please enter a valid 10-digit Indian mobile number.","error");$("mobile").focus();return;}
+ if(!validateDescription()){message("result","Can't write this type of message. Please remove abusive language.","error");$("description").focus();return;}
+ b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
   let meterReading="";
