@@ -71,6 +71,12 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 .mobile-validation.hidden{display:none!important}
 #mobile.mobile-invalid{border-color:#c62828;outline-color:#c62828}
 
+
+/* Inline abusive-language warning under complaint description */
+.description-validation{margin-top:7px;color:#c62828;font-size:14px;font-weight:700;line-height:1.45}
+.description-validation.hidden{display:none!important}
+#description.description-invalid{border-color:#c62828;outline-color:#c62828}
+
 </style>
 </head>
 <body>
@@ -111,6 +117,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
+<div id="descriptionValidation" class="description-validation hidden" role="alert" aria-live="polite">कृपया शिवीगाळ किंवा अपशब्द वापरू नये.</div>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
 <div id="result" class="notice hidden" role="status" aria-live="polite"></div>
@@ -227,6 +234,39 @@ mobileInput.addEventListener("blur",()=>{
  const value=mobileInput.value.trim();
  showMobileValidation(value.length>0 && !isValidIndianMobile(value));
 });
+// Block common abusive words in English and Marathi and show an inline warning.
+const descriptionInput = $("description");
+const descriptionValidation = $("descriptionValidation");
+
+// Normalize punctuation/spacing so simple attempts to disguise a listed word are detected.
+const abusiveWords = [
+ "fuck","fucking","fucker","motherfucker","shit","bullshit","bitch","bastard",
+ "asshole","dickhead","dick","piss","slut","whore","idiot","stupid",
+ "madarchod","behenchod","bhenchod","chutiya","gaand","gandu","harami",
+ "lavdya","lavda","bhadva","bhadwe","randi","sala","saala",
+ "भडवा","भडवे","भडवी","भडव्या","मादरचोद","मादरचोद","बहिणचोद",
+ "बहिणीचोद","चुतिया","चूतिया","गांड","गांडू","लवड्या","लवडा",
+ "रांड","हरामी","आईझव","आईझव्या","झव","झवणे","शिंच्या","शिंच",
+ "xxx"
+];
+function normalizeAbusiveText(value){
+ return value.toLocaleLowerCase("en").normalize("NFKC")
+  .replace(/[\u200B-\u200D\uFEFF]/g,"")
+  .replace(/[\s\p{P}\p{S}_]+/gu,"");
+}
+const normalizedAbusiveWords = abusiveWords.map(normalizeAbusiveText);
+function containsAbusiveLanguage(value){
+ const normalized=normalizeAbusiveText(value);
+ return normalizedAbusiveWords.some(word=>word && normalized.includes(word));
+}
+function showDescriptionValidation(show){
+ descriptionValidation.classList.toggle("hidden",!show);
+ descriptionInput.classList.toggle("description-invalid",show);
+ descriptionInput.setAttribute("aria-invalid",show?"true":"false");
+}
+descriptionInput.addEventListener("input",()=>{
+ showDescriptionValidation(containsAbusiveLanguage(descriptionInput.value));
+});
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&!meterReadingWindow()){
@@ -247,6 +287,12 @@ $("complaintForm").addEventListener("submit",async e=>{
   return;
  }
  showMobileValidation(false);
+ if(containsAbusiveLanguage(descriptionInput.value)){
+  showDescriptionValidation(true);
+  descriptionInput.focus();
+  return;
+ }
+ showDescriptionValidation(false);
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
