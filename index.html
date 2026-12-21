@@ -4,14 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAHAGENCO Complaint">
+<meta name="application-name" content="MAHAGENCO Complaint">
 <meta name="description" content="Official Colony Electrical Maintenance Complaint Management App – KGSC Pophali">
 <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>MAHAGENCO Colony Electrical Complaint</title>
 <style>
 :root{--navy:#123b70;--blue:#145cc0;--bg:#eef3f9;--ink:#172b45;--muted:#65758a;--line:#dbe3ed;--surface:#fff}
 *{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#e7eef8 0,#f4f7fb 260px);color:var(--ink);min-height:100vh}
 header{position:relative;background:linear-gradient(135deg,#0d2f5c,#1456a0 68%,#2877c7);color:#fff;padding:20px 72px 24px 16px;text-align:center;border-radius:0 0 26px 26px;box-shadow:0 8px 24px #123b7028}
+.brand-mark{width:54px;height:54px;object-fit:cover;border-radius:15px;background:#fff;padding:2px;box-shadow:0 3px 12px #001b3b40;margin:0 auto 9px;display:block}
 header h1{font-size:clamp(19px,4.5vw,25px);line-height:1.2;margin:0 0 7px;font-weight:800;letter-spacing:.1px}header p{margin:0;font-size:12px;opacity:.9;letter-spacing:.25px}
+/* App opening screen */
+#appSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(circle at 50% 35%,#286db0 0,#123b70 52%,#092444 100%);color:#fff;transition:opacity .45s ease,visibility .45s ease}
+#appSplash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
+#appSplash img{width:min(66vw,245px);height:min(66vw,245px);object-fit:cover;border-radius:28px;background:#fff;padding:5px;box-shadow:0 12px 36px #00152e70;margin-bottom:22px}
+#appSplash h1{font-size:clamp(22px,6vw,30px);line-height:1.2;margin:0 0 8px;max-width:340px}
+#appSplash p{font-size:13px;opacity:.88;margin:0 0 25px}
+.splash-loader{width:42px;height:42px;border:3px solid #ffffff45;border-top-color:#fff;border-radius:50%;animation:splashspin .85s linear infinite}
+@keyframes splashspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash-loader{animation:none}#appSplash{transition:none}}
 .staff-icon{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid #ffffff80;color:#fff;padding:8px 9px;border-radius:10px;font-size:11px;min-width:58px}
 .staff-icon svg{width:23px;height:23px;display:block}
 .container{max-width:620px;margin:20px auto;padding:0 14px 28px}
@@ -36,62 +52,19 @@ button.full{width:100%;margin-top:18px;min-height:49px}
 .complaint-no{font-weight:700;color:var(--blue);font-size:15px}
 .delete-mark{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 0;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.4}.delete-mark input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--blue);cursor:pointer}.delete-mark label{display:inline;margin:0;font-weight:700;font-size:14px;cursor:pointer}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-
-/* Public scrolling notice ticker */
-.notice-ticker{margin:14px 0 0;border:2px solid #c62828;border-radius:10px;overflow:hidden;background:#fff5f5;box-shadow:0 3px 12px #8b000018}
-.notice-ticker-head{background:#c62828;color:#fff;font-weight:900;letter-spacing:.5px;padding:8px 12px;text-align:center;font-size:15px}
-.notice-ticker-window{display:flex;align-items:center;overflow:hidden;min-height:48px;cursor:pointer;padding:8px 0;color:#a31313;font-weight:800}
-.notice-ticker-track{display:flex;align-items:center;white-space:nowrap;min-width:max-content;animation:notice-marquee 24s linear infinite}
-.notice-ticker-track span{padding-right:70px;font-size:15px}
-.notice-ticker-window:hover .notice-ticker-track{animation-play-state:paused}
-@keyframes notice-marquee{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-.notice-manage{border:1px solid #f0b6b6;background:#fff8f8;border-radius:14px;padding:15px;margin:16px 0}
-.notice-record{border:1px solid #e4a3a3;background:#fff;border-radius:12px;padding:14px;margin-top:16px}.notice-record h4{margin:0 0 8px;color:#a31313}.notice-record p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:8px 0 12px}.notice-record .notice-date{font-size:13px;color:#65758a}.notice-delete{background:#b91c1c;margin-top:8px}.notice-page-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.notice-list-title{margin:22px 0 8px;color:var(--navy);font-size:17px}
-.notice-record{border:2px solid #e4a3a3;background:#fff8f8;border-radius:12px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
-.notice-record h4{margin:0 0 8px;color:#a31313;font-size:17px}
-.notice-record p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:8px 0 12px}
-.notice-record .notice-date{font-size:13px;color:#65758a}
-.notice-delete{background:#b91c1c;margin-top:8px}
-.public-notice-list{margin-top:14px;display:grid;gap:12px}
-.public-notice-card{border:2px solid #c62828;border-radius:12px;overflow:hidden;background:#fff5f5;box-shadow:0 3px 12px #8b000018;cursor:pointer}
-.public-notice-card-head{background:#c62828;color:#fff;font-weight:900;padding:8px 12px;text-align:center;font-size:15px}
-.public-notice-card-body{padding:12px;color:#a31313;font-weight:800;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.public-notice-card:focus{outline:3px solid #8bbcff;outline-offset:2px}
-.notice-manage h3{margin:0 0 10px;color:#b71c1c;font-size:17px}
-.notice-manage .notice-hint{font-size:13px;color:#6b7280;line-height:1.5}
-.notice-modal{position:fixed;inset:0;z-index:11000;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
-.notice-modal.show{display:flex}
-.notice-modal-card{background:#fff;width:min(100%,560px);max-height:85vh;overflow:auto;border-radius:20px;padding:22px;box-shadow:0 16px 50px #0005}
-.notice-modal-card h2{color:#b71c1c;margin:0 0 12px}
-.notice-modal-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:17px;font-weight:700;color:#26364b;margin:0}
-.notice-modal-card .notice-date{font-size:13px;color:#68778b;margin:0 0 12px;font-weight:600}
-.notice-modal-card button{display:block;margin:20px 0 0 auto;min-width:90px}
-.confirm-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
-.confirm-actions button{margin:0;min-width:100px}
-.confirm-cancel{background:#e8eef7!important;color:#26364b!important}
-.confirm-ok{background:#b91c1c!important;color:#fff!important}
-@media(prefers-reduced-motion:reduce){.notice-ticker-track{animation:none;white-space:normal;min-width:0}}
 footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px 24px}
-footer .creator{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:7px;color:var(--navy);font-weight:800}
-.creator-label{color:var(--navy);font-weight:800}
+footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 .apk-download{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;padding:13px 17px;border-radius:9px;font-size:15px;font-weight:700;margin-top:12px}
 @media(max-width:480px){.card{padding:18px;border-radius:18px}.container{margin-top:14px}header{padding-top:18px}.day-heading{font-size:14px}input,select,textarea{border-radius:12px;padding:14px}.staff-icon{right:10px;top:12px}}
-
-/* Custom Meter Reading popup: no browser/domain title */
-#meterReadingModal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.58)}
-#meterReadingModal.show{display:flex}
-#meterReadingModal .meter-modal-card{width:min(100%,520px);background:#fff;border-radius:24px;padding:30px 28px 22px;box-shadow:0 18px 55px rgba(0,0,0,.28);text-align:left}
-#meterReadingModal .meter-modal-message{margin:0;color:#26364b;font-size:clamp(18px,4.5vw,21px);font-weight:800;line-height:1.85;letter-spacing:.15px;white-space:normal}
-#meterReadingModal .meter-modal-actions{display:flex;justify-content:flex-end;margin-top:26px}
-#meterReadingModal .meter-modal-ok{min-width:92px;border:0;border-radius:12px;padding:12px 24px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
-#meterReadingModal .meter-modal-ok:focus{outline:3px solid #8bbcff;outline-offset:3px}
-@media(max-width:480px){#meterReadingModal{padding:16px}#meterReadingModal .meter-modal-card{padding:25px 22px 20px;border-radius:22px}#meterReadingModal .meter-modal-message{font-size:19px;line-height:1.9}}
-
 </style>
 </head>
 <body>
-
+<div id="appSplash" role="status" aria-label="Opening MAHAGENCO Colony Electrical Complaint App">
+<img src="./app-logo.png" alt="MAHAGENCO Colony Electrical Complaint App logo">
+<img class="brand-mark" src="./app-logo.png" alt="App logo">
+<h1>MAHAGENCO Colony Electrical Complaint</h1>
+<p>Colony Electrical Maintenance Section · KGSC, Pophali</p>
+<div class="splash-loader" aria-hidden="true"></div>
 </div>
 <header>
 <button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
@@ -107,20 +80,17 @@ footer .creator{display:flex;align-items:center;justify-content:center;gap:8px;f
 <p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
-<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" autocomplete="tel" placeholder="Valid 10-digit Indian mobile number">
-<div id="mobileValidation" class="notice hidden" role="alert" aria-live="polite"></div>
+<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
-<div id="meterReadingAvailability" class="notice hidden" role="status" aria-live="polite"></div>
+<div id="meterReadingAvailability" class="notice" role="status" aria-live="polite"></div>
 <div id="meterReadingFields" class="hidden">
-<label for="meterReading">Meter Reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
+<label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
 </div>
 <label for="description">Complaint description</label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
-<div id="languageValidation" class="notice hidden" role="alert" aria-live="polite"></div>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
-<div id="publicNoticeList" class="public-notice-list" aria-live="polite"></div>
 <div id="result" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 
@@ -139,60 +109,33 @@ footer .creator{display:flex;align-items:center;justify-content:center;gap:8px;f
 <section class="card hidden" id="dashboard">
 <div class="topline">
 <div><h2>Staff Complaint Dashboard</h2><p id="staffEmail" class="small"></p></div>
-<div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="openNoticePageBtn" class="secondary" type="button">🔔 सूचना</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
+<div class="actions"><button id="refreshBtn" class="secondary" type="button">Refresh</button><button id="logoutBtn" class="secondary" type="button">Logout</button></div>
 </div>
 <p class="intro">Complaints are grouped by the date they were submitted. Tick the “Delete complaint” checkbox to permanently delete a complaint immediately.</p>
 <p class="small">Deletion is immediate and permanent. Deleted complaints cannot be recovered.</p>
-
 <div id="complaintList" aria-live="polite">Loading complaints…</div>
 </section>
-
-<section class="card hidden" id="noticeManagementPage">
-  <div class="topline"><h2>🔔 सूचना व्यवस्थापन</h2><button id="backToDashboardBtn" class="secondary" type="button">मागे जा</button></div>
-  <p class="intro">येथून नागरिकांसाठी सूचना प्रकाशित करा किंवा सध्याची सूचना हटवा.</p>
-  <button id="toggleNoticeEditor" type="button">सूचना टाका</button>
-  <form id="noticeForm" class="hidden">
-    <label for="noticeDate">सूचनेची तारीख</label><input id="noticeDate" type="date" required>
-    <label for="noticeText">सूचना / Notice</label><textarea id="noticeText" maxlength="1200" required placeholder="येथे सूचना लिहा..."></textarea>
-    <button class="full" id="publishNoticeBtn" type="submit">सूचना प्रकाशित करा</button>
-  </form>
-  <div id="noticeAdminMessage" class="notice hidden" role="status" aria-live="polite"></div>
-  <h3 class="notice-list-title">प्रकाशित सूचना</h3>
-  <div id="staffNoticeList" aria-live="polite"><p class="small">सूचना लोड होत आहेत...</p></div>
-</section>
 </main>
-<section id="apkDownloadSection" class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
-<footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D V Gavande</span></footer>
+<section class="container" style="padding-top:0;padding-bottom:8px"><a class="apk-download" href="https://raw.githubusercontent.com/colonyem2027-afk/Colony-Electrical-Complaint-app/main/MAHAGENCO%20COLONY%20ELECTRICAL%20COMPLAINT.apk" download>Download Android App (APK)</a></section>
+<footer>MAHAGENCO · Colony Electrical Maintenance Section · KGSC, Pophali<span class="creator">Created by Mrudul D. Gavande</span></footer>
 
-<div id="closeNoticeConfirm" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="closeNoticeConfirmTitle" aria-hidden="true">
-  <div class="notice-modal-card">
-    <h2 id="closeNoticeConfirmTitle">सूचना बंद करायची आहे?</h2>
-    <p>ही सूचना सर्व नागरिकांच्या मुख्य स्क्रीनवरून कायमची हटवायची आहे का?</p>
-    <div class="confirm-actions">
-      <button id="cancelCloseNotice" class="confirm-cancel" type="button">रद्द करा</button>
-      <button id="confirmCloseNotice" class="confirm-ok" type="button">होय, Delete करा</button>
-    </div>
-  </div>
-</div>
-<div id="noticeModal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle" aria-hidden="true">
-  <div class="notice-modal-card">
-    <h2 id="noticeModalTitle">सूचना</h2>
-    <div id="noticeModalDate" class="notice-date"></div>
-    <p id="noticeModalText"></p>
-    <button id="closeNoticeModal" type="button">बंद करा</button>
-  </div>
-</div>
-<div id="meterReadingModal" role="dialog" aria-modal="true" aria-labelledby="meterReadingModalMessage" aria-hidden="true">
-  <div class="meter-modal-card">
-    <p id="meterReadingModalMessage" class="meter-modal-message">Meter Reading फक्त प्रत्येक महिन्याच्या २५ तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading भरता येणार नाही.</p>
-    <div class="meter-modal-actions"><button id="meterReadingModalOk" class="meter-modal-ok" type="button">OK</button></div>
-  </div>
-</div>
-
+<script>
+(() => {
+  const startedAt = Date.now();
+  const hideSplash = () => {
+    const splash = document.getElementById('appSplash');
+    if (!splash) return;
+    const remaining = Math.max(0, 5000 - (Date.now() - startedAt));
+    setTimeout(() => splash.classList.add('splash-hide'), remaining);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideSplash, { once: true });
+  else hideSplash();
+})();
+</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -208,144 +151,47 @@ let auth=null,db=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("apkDownloadSection").classList.remove("hidden")}
-function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("staffLoginPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
-function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("noticeManagementPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
-function showNoticeManagement(){if(!auth?.currentUser?.emailVerified){showLogin();return}$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("noticeManagementPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden");renderStaffNotice()}
+function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden")}
+function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden")}
+function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
-$("openNoticePageBtn").addEventListener("click",showNoticeManagement);
-$("backToDashboardBtn").addEventListener("click",showDashboard);
 if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
-let latestNotices=[],noticeUnsubscribe=null,noticeToDeleteId=null,noticeToView=null;
-function formatNoticeDate(value){
- if(!value)return "";
- const d=new Date(value+"T00:00:00");
- return Number.isNaN(d.getTime())?value:d.toLocaleDateString("mr-IN",{day:"2-digit",month:"long",year:"numeric"});
-}
-function showNoticeModal(item){
- if(!item)return;
- noticeToView=item;
- $("noticeModalDate").textContent=formatNoticeDate(item.noticeDate);
- $("noticeModalText").textContent=item.text||"";
- $("noticeModal").classList.add("show");
- $("noticeModal").setAttribute("aria-hidden","false");
- $("closeNoticeModal").focus();
-}
-function closeNoticeModal(){
- $("noticeModal").classList.remove("show");
- $("noticeModal").setAttribute("aria-hidden","true");
- noticeToView=null;
-}
-$("closeNoticeModal").addEventListener("click",closeNoticeModal);
-$("noticeModal").addEventListener("click",e=>{if(e.target===$("noticeModal"))closeNoticeModal()});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape"&&$("noticeModal").classList.contains("show"))closeNoticeModal();
- if(e.key==="Escape"&&$("closeNoticeConfirm").classList.contains("show"))hideCloseNoticeConfirm();
-});
-function renderPublicNotices(){
- const list=$("publicNoticeList");list.innerHTML="";
- if(!latestNotices.length){list.classList.add("hidden");return}
- list.classList.remove("hidden");
- latestNotices.forEach(item=>{
-  const card=document.createElement("div");card.className="public-notice-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","पूर्ण सूचना वाचण्यासाठी क्लिक करा");
-  const head=document.createElement("div");head.className="public-notice-card-head";head.textContent="सूचना";
-  const body=document.createElement("div");body.className="public-notice-card-body";
-  const date=formatNoticeDate(item.noticeDate);body.textContent=(date?date+" — ":"")+item.text;
-  card.append(head,body);
-  card.addEventListener("click",()=>showNoticeModal(item));
-  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showNoticeModal(item)}});
-  list.appendChild(card);
- });
-}
-function renderStaffNotices(){
- const list=$("staffNoticeList");list.innerHTML="";
- if(!latestNotices.length){list.innerHTML='<p class="small">सध्या कोणतीही सूचना प्रकाशित केलेली नाही.</p>';return}
- latestNotices.forEach(item=>{
-  const card=document.createElement("div");card.className="notice-record";
-  const title=document.createElement("h4");title.textContent="सूचना";
-  const date=document.createElement("div");date.className="notice-date";date.textContent=formatNoticeDate(item.noticeDate);
-  const content=document.createElement("p");content.textContent=item.text||"";
-  const del=document.createElement("button");del.type="button";del.className="notice-delete";del.textContent="ही सूचना Delete करा";
-  del.addEventListener("click",()=>{
-   if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना हटवण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
-   noticeToDeleteId=item.id;openCloseNoticeConfirm();
-  });
-  card.append(title,date,content,del);list.appendChild(card);
- });
-}
-function watchPublicNotice(){
- if(!db||noticeUnsubscribe)return;
- noticeUnsubscribe=onSnapshot(query(collection(db,"notices"),orderBy("createdAt","desc")),snap=>{
-  latestNotices=snap.docs.map(d=>({id:d.id,...d.data()}));
-  renderPublicNotices();renderStaffNotices();
- },err=>{
-  console.error("Notice loading failed:",err);
-  $("staffNoticeList").textContent="सूचना लोड करता आल्या नाहीत. Firestore Rules तपासा.";
- });
-}
-watchPublicNotice();
-$("toggleNoticeEditor").addEventListener("click",()=>{
- const form=$("noticeForm");form.classList.toggle("hidden");
- $("toggleNoticeEditor").textContent=form.classList.contains("hidden")?"सूचना टाका":"फॉर्म बंद करा";
- if(!form.classList.contains("hidden")&&!$("noticeDate").value)$("noticeDate").value=new Date().toISOString().slice(0,10);
-});
-function openCloseNoticeConfirm(){
- $("closeNoticeConfirm").classList.add("show");
- $("closeNoticeConfirm").setAttribute("aria-hidden","false");
- $("cancelCloseNotice").focus();
-}
-function hideCloseNoticeConfirm(){
- $("closeNoticeConfirm").classList.remove("show");
- $("closeNoticeConfirm").setAttribute("aria-hidden","true");
-}
-$("cancelCloseNotice").addEventListener("click",()=>{noticeToDeleteId=null;hideCloseNoticeConfirm()});
-$("closeNoticeConfirm").addEventListener("click",e=>{if(e.target===$("closeNoticeConfirm")){noticeToDeleteId=null;hideCloseNoticeConfirm()}});
-$("confirmCloseNotice").addEventListener("click",async()=>{
- if(!noticeToDeleteId){hideCloseNoticeConfirm();return}
- const id=noticeToDeleteId;noticeToDeleteId=null;hideCloseNoticeConfirm();
- const btn=$("confirmCloseNotice");btn.disabled=true;btn.textContent="Delete होत आहे…";
- try{
-  await deleteDoc(doc(db,"notices",id));
-  if(noticeToView?.id===id)closeNoticeModal();
-  message("noticeAdminMessage","निवडलेली सूचना हटवली आहे. इतर सूचना कायम राहतील.","success");
- }catch(err){message("noticeAdminMessage",`सूचना हटवता आली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,`error`)}
- finally{btn.disabled=false;btn.textContent="होय, Delete करा"}
-});
-$("noticeForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!auth?.currentUser?.emailVerified){message("noticeAdminMessage","सूचना प्रकाशित करण्यासाठी अधिकृत स्टाफ लॉगिन आवश्यक आहे.","error");return}
- const btn=$("publishNoticeBtn");btn.disabled=true;btn.textContent="प्रकाशित होत आहे…";
- try{
-  await addDoc(collection(db,"notices"),{noticeDate:$("noticeDate").value,text:$("noticeText").value.trim(),createdAt:serverTimestamp(),createdBy:auth.currentUser.email});
-  $("noticeText").value="";$("noticeForm").classList.add("hidden");$("toggleNoticeEditor").textContent="सूचना टाका";
-  message("noticeAdminMessage","नवीन सूचना प्रकाशित झाली. प्रत्येक सूचना स्वतंत्र बॉक्समध्ये दिसेल.","success");
- }catch(err){message("noticeAdminMessage",`सूचना प्रकाशित झाली नाही (${err.code||"error"}). Firestore Security Rules तपासा.`,`error`)}
- finally{btn.disabled=false;btn.textContent="सूचना प्रकाशित करा"}
-});
-
 function meterReadingWindow(){
  const now=new Date();
  const day=now.getDate();
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
- return day>=25 && day<=lastDay;
+ const allowed=day>=25 && day<=lastDay;
+ const option=$("meterReadingOption");
+ option.disabled=!allowed;
+ const monthName=now.toLocaleDateString("en-IN",{month:"long"});
+ const notice=$("meterReadingAvailability");
+ if(allowed){
+  notice.textContent=`Meter Reading नोंदणी सध्या सुरू आहे. ${monthName} महिन्याचे रीडिंग 25 तारखेपासून ${lastDay} तारखेपर्यंत भरता येईल.`;
+  notice.className="notice success";
+ }else{
+  notice.textContent=`Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. ${monthName} महिन्यासाठी ही सुविधा ${day<25?"25":"पुढील महिन्याच्या 25"} तारखेपासून उपलब्ध होईल. सध्या Meter Reading नोंदवता येणार नाही.`;
+  notice.className="notice";
+ }
+ return allowed;
 }
-function showMeterReadingPopup(){
- const modal=$("meterReadingModal");
- modal.classList.add("show");
- modal.setAttribute("aria-hidden","false");
- $("meterReadingModalOk").focus();
+meterReadingWindow();
+
+// Validate the mobile number and show a popup if the entered number is invalid.
+const mobileInput = $("mobile");
+function isValidIndianMobile(value){
+ return /^[6-9][0-9]{9}$/.test(value.trim());
 }
-function closeMeterReadingPopup(){
- const modal=$("meterReadingModal");
- modal.classList.remove("show");
- modal.setAttribute("aria-hidden","true");
- $("category").focus();
-}
-$("meterReadingModalOk").addEventListener("click",closeMeterReadingPopup);
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape" && $("meterReadingModal").classList.contains("show")) closeMeterReadingPopup();
+mobileInput.addEventListener("blur",()=>{
+ const value = mobileInput.value.trim();
+ if(value && !isValidIndianMobile(value)){
+  alert("Please enter a valid mobile number.");
+  mobileInput.focus();
+ }
+});
+mobileInput.addEventListener("input",()=>{
+ mobileInput.setCustomValidity("");
 });
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
@@ -353,62 +199,25 @@ $("category").addEventListener("change",()=>{
   $("category").value="";
   $("meterReadingFields").classList.add("hidden");
   $("meterReading").required=false;
-  showMeterReadingPopup();
+  message("result","Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading नोंदवता येणार नाही.","error");
   return;
  }
  $("meterReadingFields").classList.toggle("hidden",!isMeter);
  $("meterReading").required=isMeter;
 });
-// Validate Indian mobile numbers and block common abusive language in English/Marathi.
-const abusiveTerms = [
- "fuck","fucking","fucker","motherfucker","shit","bullshit","bitch","bastard","asshole","arsehole","dickhead","dick","cunt","slut","whore","son of a bitch","mother fucker",
- "भडवा","भडवे","भडवी","भेंचोद","बहनचोद","मादरचोद","मदरचोद","चुतिया","चूतिया","गांडू","गांड","लवडा","लवडे","लवडी","झवाड्या","झव","रांड","रंडी","हरामखोर","हरामी",
- "bhenchod","behenchod","madarchod","maderchod","chutiya","chutiye","gandu","gaand","lavda","lawda","lavde","randi","haramkhor","harami","jhatu","jhaatu","bhosdike","bsdk"
-];
-function normalizeForModeration(value){
- return value.toLocaleLowerCase().normalize("NFKC")
-  .replace(/[०-९]/g,ch=>String("०१२३४५६७८९".indexOf(ch)))
-  .replace(/[\u200B-\u200D\uFEFF]/g,"")
-  .replace(/[\s._*\-!@#$%^&()+={}\[\]:;\"'`,.?/\\|~<>]+/g,"");
-}
-function findAbusiveTerm(value){
- const normalized=normalizeForModeration(value);
- return abusiveTerms.find(term=>normalized.includes(normalizeForModeration(term)));
-}
-function validateMobile(showMessage=true){
- const field=$("mobile"),value=field.value.trim();
- const valid=/^[6-9][0-9]{9}$/.test(value);
- field.setCustomValidity(value && !valid ? "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9." : "");
- if(showMessage && value && !valid) message("mobileValidation","Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.","error");
- else $("mobileValidation").classList.add("hidden");
- return valid;
-}
-$("mobile").addEventListener("input",()=>{
- $("mobile").value=$("mobile").value.replace(/\D/g,"").slice(0,10);
- validateMobile(true);
-});
-function validateDescription(){
- const bad=findAbusiveTerm($("description").value);
- if(bad){
-  message("languageValidation","Can't write this type of message. कृपया शिवीगाळ किंवा अपमानास्पद शब्द काढून टाका.","error");
-  return false;
- }
- $("languageValidation").classList.add("hidden");
- return true;
-}
-$("description").addEventListener("input",validateDescription);
-
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
- const b=$("submitBtn");
- if(!validateMobile(true)){message("result","Please enter a valid 10-digit Indian mobile number.","error");$("mobile").focus();return;}
- if(!validateDescription()){message("result","Can't write this type of message. Please remove abusive language.","error");$("description").focus();return;}
- b.disabled=true;b.textContent="Submitting…";
+ if(!isValidIndianMobile($("mobile").value)){
+  alert("Please enter a valid mobile number.");
+  $("mobile").focus();
+  return;
+ }
+ const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
   let meterReading="";
   if($("category").value==="Meter Reading"){
-   if(!meterReadingWindow()){showMeterReadingPopup();throw new Error("Meter Reading is available only from the 25th through the last day of each month.");}
+   if(!meterReadingWindow())throw new Error("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading नोंदवता येणार नाही.");
    meterReading=$("meterReading").value.trim();
    if(!meterReading)throw new Error("Please enter the meter reading.");
   }
@@ -498,6 +307,12 @@ async function loadComplaints(){
 }
 $("refreshBtn").addEventListener("click",loadComplaints);
 $("logoutBtn").addEventListener("click",async()=>{if(auth)await signOut(auth);showPublic();message("result","Staff has been logged out.","success")});
+</script>
+<script>
+// Register the PWA service worker so the app can be installed and launched standalone.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker registration failed:', err)); });
+}
 </script>
 </body>
 </html>
