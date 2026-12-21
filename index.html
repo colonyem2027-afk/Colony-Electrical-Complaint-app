@@ -65,6 +65,12 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 #meterReadingModal .meter-modal-actions{display:flex;justify-content:flex-end;margin-top:24px}
 #meterReadingModal .meter-modal-ok{min-width:88px;border:0;border-radius:12px;padding:12px 24px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
 
+
+/* Inline mobile-number validation message */
+.mobile-validation{margin-top:7px;color:#c62828;font-size:14px;font-weight:700;line-height:1.4}
+.mobile-validation.hidden{display:none!important}
+#mobile.mobile-invalid{border-color:#c62828;outline-color:#c62828}
+
 </style>
 </head>
 <body>
@@ -96,7 +102,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
-<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number">
+<label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" autocomplete="tel" inputmode="numeric" placeholder="Valid 10-digit Indian mobile number" aria-describedby="mobileValidation"><div id="mobileValidation" class="mobile-validation hidden" role="alert" aria-live="polite">Please enter a valid mobile number.</div>
 <label for="location">Quarter Number</label><input id="location" required maxlength="150" placeholder="Enter Quarter Number">
 <label for="category">Complaint category</label>
 <select id="category" required><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select>
@@ -197,20 +203,29 @@ document.addEventListener("keydown",e=>{
 });
 meterReadingWindow();
 
-// Validate the mobile number and show a popup if the entered number is invalid.
+// Validate Indian mobile-number format and show an inline red message (no browser popup).
 const mobileInput = $("mobile");
+const mobileValidation = $("mobileValidation");
 function isValidIndianMobile(value){
  return /^[6-9][0-9]{9}$/.test(value.trim());
 }
-mobileInput.addEventListener("blur",()=>{
- const value = mobileInput.value.trim();
- if(value && !isValidIndianMobile(value)){
-  alert("Please enter a valid mobile number.");
-  mobileInput.focus();
- }
-});
+function showMobileValidation(show){
+ mobileValidation.classList.toggle("hidden",!show);
+ mobileInput.classList.toggle("mobile-invalid",show);
+ mobileInput.setAttribute("aria-invalid",show?"true":"false");
+}
 mobileInput.addEventListener("input",()=>{
- mobileInput.setCustomValidity("");
+ // Keep only digits and limit the field to 10 digits.
+ const digits=mobileInput.value.replace(/\D/g,"").slice(0,10);
+ if(mobileInput.value!==digits) mobileInput.value=digits;
+ const value=mobileInput.value.trim();
+ if(isValidIndianMobile(value)) showMobileValidation(false);
+ else if(value.length===10) showMobileValidation(true);
+ else showMobileValidation(false);
+});
+mobileInput.addEventListener("blur",()=>{
+ const value=mobileInput.value.trim();
+ showMobileValidation(value.length>0 && !isValidIndianMobile(value));
 });
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
@@ -227,10 +242,11 @@ $("category").addEventListener("change",()=>{
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
  if(!isValidIndianMobile($("mobile").value)){
-  alert("Please enter a valid mobile number.");
+  showMobileValidation(true);
   $("mobile").focus();
   return;
  }
+ showMobileValidation(false);
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
