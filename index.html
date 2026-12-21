@@ -211,6 +211,18 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
   </div>
 </div>
 
+
+<!-- Custom confirmation dialog for cancelling a notice -->
+<div id="cancelNoticeConfirm" class="notice-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cancelNoticeConfirmText">
+  <div class="notice-modal-card" style="max-width:420px">
+    <p id="cancelNoticeConfirmText" class="notice-item-text">सूचना रद्द करायची आहे का?</p>
+    <div class="actions" style="justify-content:flex-end">
+      <button id="confirmCancelNoticeYes" type="button">होय</button>
+      <button id="confirmCancelNoticeNo" class="secondary" type="button">नाही</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -272,7 +284,8 @@ function renderStaffNotices(){
  list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><div class="notice-item-text">${escapeNoticeText(n.text)}</div><div class="actions"><button class="delete-notice-btn" type="button" data-notice-id="${escapeNoticeText(n.id)}">सूचना रद्द करा</button></div></article>`).join("");
  list.querySelectorAll(".delete-notice-btn").forEach(btn=>btn.addEventListener("click",async()=>{
   if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com") return;
-  if(!confirm("ही सूचना रद्द करायची आहे का?")) return;
+  const confirmed=await askCancelNoticeConfirmation();
+  if(!confirmed) return;
   btn.disabled=true;
   try{await deleteDoc(doc(db,"notices",btn.dataset.noticeId));}
   catch(err){btn.disabled=false;message("noticeManagerMessage",`सूचना रद्द करता आली नाही (${err.code||"error"}). Firestore Rules तपासा.`,"error");}
@@ -297,13 +310,15 @@ function meterReadingWindow(){
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
  return day>=25 && day<=lastDay;
 }
-function showMeterReadingPopup(){
+let meterReadingPopupReturnFocus=$("category");
+function showMeterReadingPopup(returnFocus=$("category")){
+ meterReadingPopupReturnFocus=returnFocus;
  $("meterReadingModal").classList.add("show");
  $("meterReadingModalOk").focus();
 }
 function closeMeterReadingPopup(){
  $("meterReadingModal").classList.remove("show");
- $("category").focus();
+ meterReadingPopupReturnFocus?.focus();
 }
 $("meterReadingModalOk").addEventListener("click",closeMeterReadingPopup);
 $("meterReadingModal").addEventListener("click",e=>{
@@ -370,6 +385,28 @@ function showDescriptionValidation(show){
 }
 descriptionInput.addEventListener("input",()=>{
  showDescriptionValidation(containsAbusiveLanguage(descriptionInput.value));
+});
+// If the complaint description mentions Meter Reading in English or Marathi,
+// show the existing custom in-app notice (never a browser alert/domain popup).
+let meterReadingMentionPopupShown=false;
+function containsMeterReadingMention(value){
+ const normalized=String(value||"").toLocaleLowerCase("en").normalize("NFKC")
+  .replace(/[\u200B-\u200D\uFEFF]/g,"")
+  .replace(/[\s\p{P}\p{S}_]+/gu,"");
+ return normalized.includes("meterreading")
+  || normalized.includes("मीटररीडिंग")
+  || normalized.includes("मीटररिडिंग")
+  || normalized.includes("मीटररीडींग")
+  || normalized.includes("मीटररीडिग");
+}
+descriptionInput.addEventListener("input",()=>{
+ const mentioned=containsMeterReadingMention(descriptionInput.value);
+ if(mentioned && !meterReadingMentionPopupShown){
+  meterReadingMentionPopupShown=true;
+  showMeterReadingPopup(descriptionInput);
+ }else if(!mentioned){
+  meterReadingMentionPopupShown=false;
+ }
 });
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
@@ -490,6 +527,29 @@ async function loadComplaints(){
   }
  }catch(e){$("complaintList").textContent=`Unable to load complaints (${e.code||"error"}). Check Firestore rules and staff authorization.`}
 }
+// Custom Yes/No confirmation avoids the browser's GitHub-domain alert title.
+let cancelNoticeConfirmationResolver=null;
+function askCancelNoticeConfirmation(){
+ $("cancelNoticeConfirm").classList.remove("hidden");
+ $("confirmCancelNoticeYes").focus();
+ return new Promise(resolve=>{cancelNoticeConfirmationResolver=resolve;});
+}
+function finishCancelNoticeConfirmation(answer){
+ $("cancelNoticeConfirm").classList.add("hidden");
+ if(cancelNoticeConfirmationResolver){
+  cancelNoticeConfirmationResolver(answer);
+  cancelNoticeConfirmationResolver=null;
+ }
+}
+$("confirmCancelNoticeYes").addEventListener("click",()=>finishCancelNoticeConfirmation(true));
+$("confirmCancelNoticeNo").addEventListener("click",()=>finishCancelNoticeConfirmation(false));
+$("cancelNoticeConfirm").addEventListener("click",e=>{
+ if(e.target===$("cancelNoticeConfirm")) finishCancelNoticeConfirmation(false);
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape" && !$("cancelNoticeConfirm").classList.contains("hidden")) finishCancelNoticeConfirmation(false);
+});
+
 // Notice management: only verified staff can publish or cancel notices.
 $("openNoticeManagerBtn").addEventListener("click",()=>{
  if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com") return;
