@@ -131,6 +131,12 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <section class="card" id="publicSection">
 <h2>Register an Electrical Complaint</h2>
 <p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p>
+<div class="notice" id="pushNoticeBox" style="margin:14px 0">
+  <b>मोबाईल नोटिफिकेशन सुरू करा</b>
+  <p class="small" style="margin:6px 0 10px">नवीन सूचना प्रकाशित झाल्यावर मोबाईलवर नोटिफिकेशन मिळवण्यासाठी परवानगी द्या.</p>
+  <button type="button" id="enableNotificationsBtn">Enable Notifications</button>
+  <div id="pushNoticeStatus" class="small" role="status" aria-live="polite" style="margin-top:8px"></div>
+</div>
 <form id="complaintForm">
 <label for="name">Full name</label><input id="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
 <label for="mobile">Mobile number</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" minlength="10" maxlength="10" autocomplete="tel" inputmode="numeric" placeholder="Valid 10-digit Indian mobile number" aria-describedby="mobileValidation"><div id="mobileValidation" class="mobile-validation hidden" role="alert" aria-live="polite">Please enter a valid mobile number.</div>
@@ -223,7 +229,8 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,sendEmailVerification,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,doc,deleteDoc,onSnapshot,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getMessaging,getToken,onMessage}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 const firebaseConfig={
   apiKey:"AIzaSyA5xaXbsZSLiRuJ3mUC3fxTfU6XkAHWwfU",
   authDomain:"mahagencocolonycomplaint.firebaseapp.com",
@@ -235,7 +242,7 @@ const firebaseConfig={
 };
 const $=id=>document.getElementById(id);
 const ready=Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith("PASTE_"));
-let auth=null,db=null,resendingVerification=false;
+let auth=null,db=null,firebaseApp=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -244,8 +251,41 @@ function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").c
 function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
-if(ready){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
+if(ready){try{const app=initializeApp(firebaseConfig);firebaseApp=app;auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
 if(!db){message("result","Firebase is not connected. Complaint submission and staff login are unavailable until the Firebase configuration is valid.","error");$("submitBtn").disabled=true;$("loginBtn").disabled=true}
+// Firebase Cloud Messaging: residents opt in on their own device/browser.
+const FCM_VAPID_KEY="BGN19kcAaiHhgoK51mcsotIiL9w_EO0xPEVauRbQjxtPpS4kGXaUXn-EfRoSVlAoXkDVoHABTuRhB5V-XL0jeXM";
+let messaging=null;
+try{ if(ready && typeof window!=="undefined" && "serviceWorker" in navigator && "Notification" in window) messaging=getMessaging(firebaseApp); }catch(err){ console.warn("FCM initialization unavailable:",err); }
+const pushButton=$("enableNotificationsBtn");
+const pushStatus=$("pushNoticeStatus");
+function setPushStatus(text,isError=false){ if(pushStatus){pushStatus.textContent=text;pushStatus.style.color=isError?"#b42318":"#176336";} }
+if(pushButton) pushButton.addEventListener("click",async()=>{
+ if(!messaging || !db){setPushStatus("या ब्राउझरमध्ये Push Notification उपलब्ध नाही. Chrome/Edge मध्ये HTTPS वरून App उघडा.",true);return;}
+ if(!("Notification" in window)){setPushStatus("या ब्राउझरमध्ये Notification support नाही.",true);return;}
+ pushButton.disabled=true;
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted") throw new Error("Notification permission दिलेली नाही. Browser settings मधून परवानगी द्या.");
+  const registration=await navigator.serviceWorker.register("./service-worker.js");
+  const token=await getToken(messaging,{vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+  if(!token) throw new Error("FCM Token मिळाला नाही. पुन्हा प्रयत्न करा.");
+  await setDoc(doc(db,"fcmTokens",token),{token,platform:"web",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  setPushStatus("नोटिफिकेशन सुरू झाले. नवीन सूचना प्रकाशित झाल्यावर या डिव्हाइसवर नोटिफिकेशन येईल.");
+  pushButton.textContent="Notifications Enabled";
+ }catch(err){
+  console.error("FCM token registration failed:",err);
+  setPushStatus(err.message||"Notification सुरू करता आले नाही. Firestore Rules आणि Firebase Messaging सेटिंग तपासा.",true);
+ }finally{pushButton.disabled=false;}
+});
+if(messaging){
+ onMessage(messaging,payload=>{
+  const title=payload.notification?.title||"MAHAGENCO Colony Notice";
+  const body=payload.notification?.body||"नवीन सूचना प्रकाशित झाली आहे.";
+  if(Notification.permission==="granted") new Notification(title,{body,icon:"./icons/icon-192.png"});
+ });
+}
+
 
 // Notices are stored in Firestore and streamed live to the public page.
 let activeNotices=[];
@@ -556,7 +596,17 @@ $("publishNoticeBtn").addEventListener("click",async()=>{
   });
   $("newNoticeSubject").value="";
   $("newNoticeText").value="";
-  message("noticeManagerMessage","सूचना प्रकाशित झाली.","success");
+  message("noticeManagerMessage","सूचना प्रकाशित झाली. नोटिफिकेशन पाठवले जात आहे…","success");
+  try{{
+   const idToken=await auth.currentUser.getIdToken();
+   const pushResponse=await fetch("https://mahagenco-notification.colonyem2027.workers.dev/send",{{method:"POST",headers:{{"Content-Type":"application/json","Authorization":"Bearer "+idToken}},body:JSON.stringify({{title:subjectValue,body:textValue,link:"https://colonyem2027-afk.github.io/Colony-Electrical-Complaint-app/"}})}});
+   const pushResult=await pushResponse.json().catch(()=>({{}}));
+   if(!pushResponse.ok) throw new Error(pushResult.error||"Notification send failed");
+   message("noticeManagerMessage","सूचना प्रकाशित झाली आणि नोटिफिकेशन पाठवण्याची विनंती यशस्वी झाली.","success");
+  }}catch(pushErr){{
+   console.error("Push notification error:",pushErr);
+   message("noticeManagerMessage","सूचना प्रकाशित झाली; पण नोटिफिकेशन पाठवता आले नाही. Cloudflare Worker तपासा.","error");
+  }}
  }catch(err){
   message("noticeManagerMessage",`सूचना प्रकाशित करता आली नाही (${err.code||"error"}). Firestore Rules तपासा.`,"error");
  }finally{btn.disabled=false;}
