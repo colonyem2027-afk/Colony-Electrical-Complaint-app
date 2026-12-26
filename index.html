@@ -597,16 +597,20 @@ $("publishNoticeBtn").addEventListener("click",async()=>{
   $("newNoticeSubject").value="";
   $("newNoticeText").value="";
   message("noticeManagerMessage","सूचना प्रकाशित झाली. नोटिफिकेशन पाठवले जात आहे…","success");
-  try{{
+  try{
    const idToken=await auth.currentUser.getIdToken();
-   const pushResponse=await fetch("https://mahagenco-notification.colonyem2027.workers.dev/send",{{method:"POST",headers:{{"Content-Type":"application/json","Authorization":"Bearer "+idToken}},body:JSON.stringify({{title:subjectValue,body:textValue,link:"https://colonyem2027-afk.github.io/Colony-Electrical-Complaint-app/"}})}});
-   const pushResult=await pushResponse.json().catch(()=>({{}}));
-   if(!pushResponse.ok) throw new Error(pushResult.error||"Notification send failed");
+   const pushResponse=await fetch("https://mahagenco-notification.colonyem2027.workers.dev/",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},
+    body:JSON.stringify({title:subjectValue,body:textValue,url:"https://colonyem2027-afk.github.io/Colony-Electrical-Complaint-app/"})
+   });
+   const pushResult=await pushResponse.json().catch(()=>({}));
+   if(!pushResponse.ok || pushResult.success===false) throw new Error(pushResult.error||"Notification send failed (HTTP "+pushResponse.status+")");
    message("noticeManagerMessage","सूचना प्रकाशित झाली आणि नोटिफिकेशन पाठवण्याची विनंती यशस्वी झाली.","success");
-  }}catch(pushErr){{
+  }catch(pushErr){
    console.error("Push notification error:",pushErr);
    message("noticeManagerMessage","सूचना प्रकाशित झाली; पण नोटिफिकेशन पाठवता आले नाही. Cloudflare Worker तपासा.","error");
-  }}
+  }
  }catch(err){
   message("noticeManagerMessage",`सूचना प्रकाशित करता आली नाही (${err.code||"error"}). Firestore Rules तपासा.`,"error");
  }finally{btn.disabled=false;}
