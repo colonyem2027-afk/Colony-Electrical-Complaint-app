@@ -79,6 +79,7 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
 #description.description-invalid{border-color:#c62828;outline-color:#c62828}
 
 
+.notice-item-subject{margin:6px 0 10px;color:var(--navy);font-size:18px;font-weight:800;line-height:1.35}
 /* Multi-notice ticker and custom notice windows */
 .public-notice-wrap{margin:12px 0 18px;padding:10px 12px;background:#fff;border:1px solid #d7e2ef;border-radius:12px;box-shadow:0 2px 10px #102b4b0c}
 .public-notice-heading{font-weight:800;color:#b42318;margin-bottom:5px}
@@ -199,6 +200,8 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
     <div class="topline"><h2 id="noticeManagerTitle">सूचना व्यवस्थापन</h2><button id="closeNoticeManagerBtn" class="light" type="button">बंद करा</button></div>
     <label for="newNoticeDate">सूचनेची तारीख</label>
     <input id="newNoticeDate" type="date">
+    <label for="newNoticeSubject">सूचनेचा विषय</label>
+    <input id="newNoticeSubject" type="text" maxlength="120" placeholder="उदा. वीजपुरवठा बंद राहण्याबाबत">
     <label for="newNoticeText">सूचना</label>
     <textarea id="newNoticeText" maxlength="2000" placeholder="येथे सूचना लिहा..."></textarea>
     <button id="publishNoticeBtn" class="full" type="button">सूचना प्रकाशित करा</button>
@@ -216,17 +219,6 @@ footer .creator{display:block;margin-top:7px;color:var(--navy);font-weight:800}
   </div>
 </div>
 
-
-<!-- Custom confirmation dialog for cancelling a notice -->
-<div id="cancelNoticeConfirm" class="notice-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cancelNoticeConfirmText">
-  <div class="notice-modal-card" style="max-width:420px">
-    <p id="cancelNoticeConfirmText" class="notice-item-text">सूचना रद्द करायची आहे का?</p>
-    <div class="actions" style="justify-content:flex-end">
-      <button id="confirmCancelNoticeYes" type="button">होय</button>
-      <button id="confirmCancelNoticeNo" class="secondary" type="button">नाही</button>
-    </div>
-  </div>
-</div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -278,19 +270,17 @@ function renderPublicNotices(){
   return;
  }
  wrap.classList.remove("hidden");
- ticker.textContent=activeNotices.map((n,i)=>`${i+1}. ${formatNoticeDate(n.noticeDate)} — ${n.text}`).join("     •     ");
- list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><div class="notice-item-text">${escapeNoticeText(n.text)}</div></article>`).join("");
+ ticker.textContent=activeNotices.map((n,i)=>`${i+1}. ${formatNoticeDate(n.noticeDate)} — ${n.subject||"सूचना"}`).join("     •     ");
+ list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div></article>`).join("");
  renderStaffNotices();
 }
 function renderStaffNotices(){
  const list=$("staffNoticeList");
  if(!list) return;
  if(!activeNotices.length){list.innerHTML='<p class="small">सध्या कोणतीही प्रकाशित सूचना नाही.</p>';return;}
- list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><div class="notice-item-text">${escapeNoticeText(n.text)}</div><div class="actions"><button class="delete-notice-btn" type="button" data-notice-id="${escapeNoticeText(n.id)}">सूचना रद्द करा</button></div></article>`).join("");
+ list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div><div class="actions"><button class="delete-notice-btn" type="button" data-notice-id="${escapeNoticeText(n.id)}">सूचना रद्द करा</button></div></article>`).join("");
  list.querySelectorAll(".delete-notice-btn").forEach(btn=>btn.addEventListener("click",async()=>{
   if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com") return;
-  const confirmed=await askCancelNoticeConfirmation();
-  if(!confirmed) return;
   btn.disabled=true;
   try{await deleteDoc(doc(db,"notices",btn.dataset.noticeId));}
   catch(err){btn.disabled=false;message("noticeManagerMessage",`सूचना रद्द करता आली नाही (${err.code||"error"}). Firestore Rules तपासा.`,"error");}
@@ -532,33 +522,11 @@ async function loadComplaints(){
   }
  }catch(e){$("complaintList").textContent=`Unable to load complaints (${e.code||"error"}). Check Firestore rules and staff authorization.`}
 }
-// Custom Yes/No confirmation avoids the browser's GitHub-domain alert title.
-let cancelNoticeConfirmationResolver=null;
-function askCancelNoticeConfirmation(){
- $("cancelNoticeConfirm").classList.remove("hidden");
- $("confirmCancelNoticeYes").focus();
- return new Promise(resolve=>{cancelNoticeConfirmationResolver=resolve;});
-}
-function finishCancelNoticeConfirmation(answer){
- $("cancelNoticeConfirm").classList.add("hidden");
- if(cancelNoticeConfirmationResolver){
-  cancelNoticeConfirmationResolver(answer);
-  cancelNoticeConfirmationResolver=null;
- }
-}
-$("confirmCancelNoticeYes").addEventListener("click",()=>finishCancelNoticeConfirmation(true));
-$("confirmCancelNoticeNo").addEventListener("click",()=>finishCancelNoticeConfirmation(false));
-$("cancelNoticeConfirm").addEventListener("click",e=>{
- if(e.target===$("cancelNoticeConfirm")) finishCancelNoticeConfirmation(false);
-});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape" && !$("cancelNoticeConfirm").classList.contains("hidden")) finishCancelNoticeConfirmation(false);
-});
-
 // Notice management: only verified staff can publish or cancel notices.
 $("openNoticeManagerBtn").addEventListener("click",()=>{
  if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com") return;
  $("newNoticeDate").value=new Date().toLocaleDateString("en-CA");
+ $("newNoticeSubject").value="";
  $("newNoticeText").value="";
  $("noticeManagerMessage").classList.add("hidden");
  renderStaffNotices();
@@ -570,20 +538,23 @@ $("closePublicNoticesBtn").addEventListener("click",()=>$("publicNoticesModal").
 $("noticeManagerModal").addEventListener("click",e=>{if(e.target===$("noticeManagerModal"))$("noticeManagerModal").classList.add("hidden")});
 $("publicNoticesModal").addEventListener("click",e=>{if(e.target===$("publicNoticesModal"))$("publicNoticesModal").classList.add("hidden")});
 $("publishNoticeBtn").addEventListener("click",async()=>{
+ const subjectValue=$("newNoticeSubject").value.trim();
  const textValue=$("newNoticeText").value.trim();
  const dateValue=$("newNoticeDate").value;
  if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com"){
   message("noticeManagerMessage","फक्त अधिकृत Staff सूचना प्रकाशित करू शकतात.","error");return;
  }
- if(!dateValue || !textValue){message("noticeManagerMessage","कृपया तारीख आणि सूचना दोन्ही भरा.","error");return;}
+ if(!dateValue || !subjectValue || !textValue){message("noticeManagerMessage","कृपया तारीख, सूचनेचा विषय आणि सूचना भरा.","error");return;}
  const btn=$("publishNoticeBtn");btn.disabled=true;
  try{
   await addDoc(collection(db,"notices"),{
    noticeDate:dateValue,
+   subject:subjectValue,
    text:textValue,
    createdAt:serverTimestamp(),
    createdBy:auth.currentUser.email
   });
+  $("newNoticeSubject").value="";
   $("newNoticeText").value="";
   message("noticeManagerMessage","सूचना प्रकाशित झाली.","success");
  }catch(err){
