@@ -156,6 +156,17 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 
 .photo-header{background-image:var(--reference-art);background-size:100.00000000% 529.65517241%;background-position:0.00000000% 0.00000000%;background-repeat:no-repeat;}
 .photo-intro{background-image:var(--reference-art);background-size:104.27698574% 997.40259740%;background-position:50.00000000% 21.41823444%;background-repeat:no-repeat;}
+/* Text-only corrections on the existing illustrated resident page. */
+.photo-title-live,.photo-quarter-live{position:absolute;z-index:1;display:flex;align-items:center;isolation:isolate;overflow:hidden;white-space:nowrap;pointer-events:none;font-family:Arial,Helvetica,sans-serif}
+.photo-title-live{left:6.5%;right:6.5%;top:65.862069%;height:18.275862%;justify-content:center;font-size:calc(var(--u)*4.20);font-weight:800;line-height:1;color:#0b2865}
+.photo-quarter-live{left:23.014257%;right:3.054990%;top:64.935065%;height:22.727273%;padding-left:calc(var(--u)*.49);font-size:calc(var(--u)*2.43);font-weight:400;line-height:1.25;color:#172744}
+.photo-title-live::before,.photo-title-live::after,.photo-quarter-live::before,.photo-quarter-live::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--reference-art);background-repeat:no-repeat}
+.photo-title-live::before,.photo-quarter-live::before{z-index:-2}
+.photo-title-live::after,.photo-quarter-live::after{z-index:-1;mask-image:linear-gradient(to bottom,transparent,#000);-webkit-mask-image:linear-gradient(to bottom,transparent,#000)}
+.photo-title-live::before{background-size:114.9425287% 38400%;background-position:50% 12.4673629%}
+.photo-title-live::after{background-size:114.9425287% 38400%;background-position:50% 15.8616188%}
+.photo-quarter-live::before{background-size:141.04683196% 38400%;background-position:82.88590604% 25.84856397%}
+.photo-quarter-live::after{background-size:141.04683196% 38400%;background-position:82.88590604% 28.00261097%}
 .label-name{background-image:var(--reference-art);background-size:333.55048860% 2363.07692308%;background-position:7.39191074% 31.95105370%;background-repeat:no-repeat;}
 .label-mobile{background-image:var(--reference-art);background-size:333.55048860% 2363.07692308%;background-position:7.39191074% 37.32154997%;background-repeat:no-repeat;}
 .label-location{background-image:var(--reference-art);background-size:333.55048860% 2363.07692308%;background-position:7.39191074% 42.76002719%;background-repeat:no-repeat;}
@@ -226,13 +237,14 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
 <span>Staff Login</span>
 </button>
-<div class="photo-sr"><h1>MAHAGENCO Colony Electrical Complaint</h1>
+<div class="photo-sr"><h1>Colony Electrical Complaint</h1>
 <p>Colony Electrical Maintenance Section · KGSC, Pophali</p></div>
+<div class="photo-title-live" aria-hidden="true">Colony Electrical Complaint</div>
 </header>
 <main class="container">
 <section class="card" id="publicSection">
 <div class="photo-intro"><div class="photo-sr"><h2>Register an Electrical Complaint</h2>
-<p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and location.</p></div></div>
+<p class="intro">Residents can submit a complaint without creating an account. Please provide a correct mobile number and quarter number.</p></div><div class="photo-quarter-live" aria-hidden="true">Please provide a correct mobile number and quarter number.</div></div>
 <div class="notice" id="pushNoticeBox" style="margin:14px 0">
   <b>मोबाईल नोटिफिकेशन सुरू करा</b>
   <p class="small" style="margin:6px 0 10px">नवीन सूचना प्रकाशित झाल्यावर मोबाईलवर नोटिफिकेशन मिळवण्यासाठी परवानगी द्या.</p>
