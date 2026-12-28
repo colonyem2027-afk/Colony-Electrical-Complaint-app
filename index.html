@@ -109,8 +109,13 @@ html{background:#e5f3ff}
 body{position:relative;max-width:1024px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#d6edff 0%,#e6f4ff 32%,#eaf5ff 100%);font-family:Arial,Helvetica,sans-serif}
 .photo-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 .photo-header{position:relative;width:100%;aspect-ratio:1024/290;height:auto;padding:0;margin:0;border-radius:0;box-shadow:none;background-color:#d9efff}
-.photo-header #openStaffBtn{position:absolute;z-index:2;top:0;right:0;width:24%;height:clamp(34px,8.2vw,84px);min-width:0;margin:0;padding:0;border:none;border-radius:calc(var(--u)*2.4);background:transparent!important;box-shadow:none;opacity:1;color:transparent;font-size:0;gap:0}
-.photo-header #openStaffBtn svg,.photo-header #openStaffBtn span{opacity:0}
+/* Hide the baked-in Staff Login graphic on every page with a sky-colour patch.
+   Only the live, accessible Colony EM Staff Login button is shown on the public page. */
+.photo-header::before{content:"";position:absolute;z-index:1;pointer-events:none;top:4.3%;right:0;width:22.7%;height:25.3%;background:linear-gradient(180deg,#a7dcfd 0%,#b5e1fc 39%,#c3e7fc 75%,#cbeaff 100%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 91%,transparent),linear-gradient(to right,transparent,#000 3%,#000);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 91%,transparent),linear-gradient(to right,transparent,#000 3%,#000);mask-composite:intersect}
+.photo-header #openStaffBtn{position:absolute;z-index:2;top:6.9%;right:.9%;width:23.6%;height:clamp(25px,5.65vw,58px);min-width:0;margin:0;padding:2px clamp(3px,.55vw,6px);border:1px solid #b4dcff;border-radius:999px;background:linear-gradient(115deg,#0756a8,#08245d);box-shadow:0 2px 5px #123b702a;color:#fff;font-size:clamp(10px,1.85vw,19px);font-weight:800;line-height:1.05;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:clamp(3px,.6vw,6px)}
+.photo-header #openStaffBtn svg{width:clamp(12px,2.7vw,28px);height:clamp(12px,2.7vw,28px);flex:0 0 auto;opacity:1}
+.photo-header #openStaffBtn .staff-login-label{display:block;white-space:nowrap;text-align:center;opacity:1}
+.photo-header #openStaffBtn.hidden{display:none!important}
 .photo-header #openStaffBtn:focus-visible{outline:2px solid #0859bf;outline-offset:-3px}
 main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55) calc(var(--u)*2.05) 0}
 #publicSection.card{padding:0 calc(var(--u)*2.55) calc(var(--u)*2.6);margin:0 0 calc(var(--u)*1.9);border:1px solid #c6e1f3;background:linear-gradient(150deg,#f9fcfd,#f1f7fb);border-radius:calc(var(--u)*2.8);box-shadow:0 calc(var(--u)*.60) calc(var(--u)*2.2) #2a6aa324;overflow:hidden}
@@ -255,9 +260,9 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
   <form method="dialog"><button class="success-close" type="submit" autofocus>OK</button></form>
 </dialog>
 <header class="photo-header">
-<button class="staff-icon" id="openStaffBtn" type="button" aria-label="Staff Login">
+<button class="staff-icon" id="openStaffBtn" type="button" aria-label="Colony EM Staff Login">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
-<span>Staff Login</span>
+<span class="staff-login-label">Colony EM<br>Staff Login</span>
 </button>
 <div class="photo-sr"><h1>Colony Electrical Complaint</h1>
 <p>Colony Electrical Maintenance Section · KGSC, Pophali</p></div>
@@ -389,9 +394,9 @@ function showComplaintSuccessPopup(complaintNo){
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function newNumber(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");return"COL-"+date+"-"+Math.random().toString(36).slice(2,8).toUpperCase()}
-function showPublic(){$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("apkDownloadSection").classList.remove("hidden")}
-function showLogin(){$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
-function showDashboard(){$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
+function showPublic(){$("openStaffBtn").classList.remove("hidden");$("publicSection").classList.remove("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.add("hidden");$("apkDownloadSection").classList.remove("hidden")}
+function showLogin(){$("openStaffBtn").classList.add("hidden");$("publicSection").classList.add("hidden");$("dashboard").classList.add("hidden");$("staffLoginPage").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
+function showDashboard(){$("openStaffBtn").classList.add("hidden");$("publicSection").classList.add("hidden");$("staffLoginPage").classList.add("hidden");$("dashboard").classList.remove("hidden");$("apkDownloadSection").classList.add("hidden")}
 $("openStaffBtn").addEventListener("click",()=>{if(auth?.currentUser?.emailVerified){showDashboard();loadComplaints()}else showLogin()});
 $("backToPublicBtn").addEventListener("click",showPublic);
 if(ready){try{const app=initializeApp(firebaseConfig);firebaseApp=app;auth=getAuth(app);db=getFirestore(app)}catch(e){message("result","Firebase initialization failed. Please check the Firebase Web App configuration.","error")}}
