@@ -474,6 +474,17 @@ function formatNoticeDate(value){
  if(parts.length===3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
  return String(value);
 }
+// Display the original Firestore publication timestamp in 24-hour Indian time.
+function formatNoticePublishedDateTime(notice){
+ const noticeDate=formatNoticeDate(notice.noticeDate);
+ const value=notice.createdAt;
+ const publishedAt=value && typeof value.toDate==="function"?value.toDate():value instanceof Date?value:null;
+ if(!publishedAt || !Number.isFinite(publishedAt.getTime()))return noticeDate;
+ const actualDate=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"}).format(publishedAt);
+ const time=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(publishedAt);
+ // The staff-selected notice date can differ from its publication date.
+ return noticeDate && noticeDate!==actualDate?`${noticeDate} | प्रकाशित: ${actualDate} ${time}`:`${noticeDate||actualDate} | वेळ: ${time}`;
+}
 function renderPublicNotices(){
  const wrap=$("publicNoticeWrap");
  const ticker=$("publicNoticeTicker");
@@ -485,15 +496,15 @@ function renderPublicNotices(){
   return;
  }
  wrap.classList.remove("hidden");
- ticker.textContent=activeNotices.map((n,i)=>`${i+1}. ${formatNoticeDate(n.noticeDate)} — ${n.subject||"सूचना"}`).join("     •     ");
- list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div></article>`).join("");
+ ticker.textContent=activeNotices.map((n,i)=>`${i+1}. ${formatNoticePublishedDateTime(n)} — ${n.subject||"सूचना"}`).join("     •     ");
+ list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticePublishedDateTime(n))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div></article>`).join("");
  renderStaffNotices();
 }
 function renderStaffNotices(){
  const list=$("staffNoticeList");
  if(!list) return;
  if(!activeNotices.length){list.innerHTML='<p class="small">सध्या कोणतीही प्रकाशित सूचना नाही.</p>';return;}
- list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticeDate(n.noticeDate))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div><div class="actions"><button class="delete-notice-btn" type="button" data-notice-id="${escapeNoticeText(n.id)}">सूचना रद्द करा</button></div></article>`).join("");
+ list.innerHTML=activeNotices.map((n,i)=>`<article class="notice-item"><div class="notice-item-date">${i+1}. दिनांक: ${escapeNoticeText(formatNoticePublishedDateTime(n))}</div><h3 class="notice-item-subject">${escapeNoticeText(n.subject||"सूचना")}</h3><div class="notice-item-text">${escapeNoticeText(n.text)}</div><div class="actions"><button class="delete-notice-btn" type="button" data-notice-id="${escapeNoticeText(n.id)}">सूचना रद्द करा</button></div></article>`).join("");
  list.querySelectorAll(".delete-notice-btn").forEach(btn=>btn.addEventListener("click",async()=>{
   if(!auth?.currentUser?.emailVerified || auth.currentUser.email!=="colonyem2027@gmail.com") return;
   btn.disabled=true;
