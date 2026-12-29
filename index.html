@@ -151,6 +151,12 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 #pushNoticeBox{margin:0 0 calc(var(--u)*1.8)!important;border:1px solid #c4def2;background:#e9f6ff}
 #meterReadingFields{margin-bottom:calc(var(--u)*1.6)}
 #meterReadingFields label{margin-top:8px}
+/* Meter Reading only: a numeric reading, fixed energy unit and current month/year. */
+#meterReadingFields .meter-reading-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(38px,.42fr) minmax(0,1.2fr);gap:clamp(5px,1vw,10px);align-items:stretch}
+#complaintForm #meterReadingFields #meterReading{height:clamp(38px,5.85vw,60px);min-width:0;width:100%;margin:0;padding:0 clamp(5px,1.6vw,16px)}
+#meterReadingFields .meter-reading-meta{display:flex;align-items:center;justify-content:center;min-width:0;min-height:clamp(38px,5.85vw,60px);padding:4px clamp(3px,.6vw,6px);border:1px solid #b3cada;border-radius:calc(var(--u)*1.5);background:#e9f5ff;color:#0b2865;font-size:clamp(10px,2.4vw,24px);font-weight:700;line-height:1.2;text-align:center}
+#meterReadingFields .meter-reading-unit{white-space:nowrap}
+#meterReadingFields .meter-reading-month{overflow-wrap:normal}
 .public-notice-wrap{border:1px solid #e7c8c8;background:#fff8f7}
 .public-notice-ticker{background:transparent;box-shadow:none}
 .hidden,.mobile-validation.hidden,.description-validation.hidden{display:none!important}
@@ -253,7 +259,8 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
   <div class="success-check" aria-hidden="true">✓</div>
   <h2 id="complaintSuccessTitle">Complaint Submitted Successfully!</h2>
   <ol class="success-details">
-    <li>Complaint Number<strong id="complaintSuccessNumber"></strong></li>
+    <li><span id="complaintSuccessNumberLabel">Complaint Number</span><strong id="complaintSuccessNumber"></strong></li>
+    <li id="complaintSuccessReadingRow" class="hidden">Submitted Meter Reading<strong id="complaintSuccessReadingValue"></strong></li>
     <li>Submission Date<strong id="complaintSuccessDate"></strong></li>
   </ol>
   <p id="complaintSuccessNote" class="success-note"><b>Note:</b> Please save this number for reference.</p>
@@ -285,9 +292,14 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 <div class="photo-category"><div class="photo-category-top"><div class="photo-label label-category" id="visualCategoryLabel"><span class="photo-sr">Complaint category</span></div><select id="category" required aria-label="Complaint category"><option value="">Select a category</option><option>Street light</option><option>Power supply</option><option id="meterReadingOption" value="Meter Reading">Meter Reading</option><option>Electrical fault</option><option>Wiring / fitting</option><option>Other</option></select></div><div class="visual-category-grid" id="visualCategoryGrid" role="group" aria-labelledby="visualCategoryLabel" aria-describedby="categoryTileValidation" hidden><button class="visual-category tile-street" type="button" data-category="Street light" aria-pressed="false"><span class="photo-sr">Street light</span></button><button class="visual-category tile-power" type="button" data-category="Power supply" aria-pressed="false"><span class="photo-sr">Power supply</span></button><button class="visual-category tile-meter" type="button" data-category="Meter Reading" aria-pressed="false"><span class="digital-meter-picture" aria-hidden="true"></span><span class="digital-meter-caption">Meter<br>Reading</span></button><button class="visual-category tile-fault" type="button" data-category="Electrical fault" aria-pressed="false"><span class="photo-sr">Electrical fault</span></button><button class="visual-category tile-plug" type="button" data-category="Wiring / fitting" aria-pressed="false"><span class="photo-sr">Wiring / fitting</span></button><button class="visual-category tile-other" type="button" data-category="Other" aria-pressed="false"><span class="photo-sr">Other</span></button></div><div id="categoryTileValidation" class="category-tile-validation" role="alert" aria-live="polite" hidden>Please select a complaint category.</div></div>
 <div id="meterReadingAvailability" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="meterReadingFields" class="hidden">
-<label for="meterReading">Meter reading</label><input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter current meter reading">
+<label for="meterReading">Meter reading</label>
+<div class="meter-reading-row">
+  <input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter reading" disabled>
+  <span class="meter-reading-meta meter-reading-unit" aria-label="Energy unit: kilowatt-hours">kWh</span>
+  <span id="meterReadingMonth" class="meter-reading-meta meter-reading-month" aria-live="polite"></span>
 </div>
-<div class="photo-description-group"><label class="photo-label label-description" for="description"><span class="photo-sr">Complaint description</span></label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
+</div>
+<div class="photo-description-group" id="complaintDescriptionGroup"><label class="photo-label label-description" for="description"><span class="photo-sr">Complaint description</span></label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
 <div id="descriptionValidation" class="description-validation hidden" role="alert" aria-live="polite">कृपया शिवीगाळ किंवा अपशब्द वापरू नये.</div></div>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
@@ -384,10 +396,15 @@ const $=id=>document.getElementById(id);
 const ready=Object.values(firebaseConfig).every(v=>v&&!String(v).startsWith("PASTE_"));
 let auth=null,db=null,firebaseApp=null,resendingVerification=false;
 function message(id,text,type=""){const e=$(id);e.textContent=text;e.className="notice"+(type?" "+type:"");e.classList.remove("hidden")}
-function showComplaintSuccessPopup(complaintNo){
+function showComplaintSuccessPopup(complaintNo,meterDetails=null){
  const result=$("result");
  result.textContent="";
  result.classList.add("hidden");
+ const isMeter=meterDetails!==null;
+ $("complaintSuccessTitle").textContent=isMeter?"Meter Reading Submitted Successfully!":"Complaint Submitted Successfully!";
+ $("complaintSuccessNumberLabel").textContent=isMeter?"Meter Reading Reference Number":"Complaint Number";
+ $("complaintSuccessReadingRow").classList.toggle("hidden",!isMeter);
+ $("complaintSuccessReadingValue").textContent=isMeter?meterDetails.reading+" kWh · "+meterDetails.month:"";
  $("complaintSuccessNumber").textContent=complaintNo;
  $("complaintSuccessDate").textContent=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"Asia/Kolkata"}).format(new Date());
  $("complaintSuccessModal").showModal();
@@ -629,17 +646,30 @@ descriptionInput.addEventListener("input",()=>{
   meterReadingMentionPopupShown=false;
  }
 });
+function meterReadingMonthLabel(date=new Date()){
+ return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(date);
+}
+function syncMeterReadingFields(isMeter){
+ $("meterReadingFields").classList.toggle("hidden",!isMeter);
+ $("meterReading").required=isMeter;
+ $("meterReading").disabled=!isMeter;
+ $("meterReadingMonth").textContent=isMeter?meterReadingMonthLabel():"";
+ $("complaintDescriptionGroup").classList.toggle("hidden",isMeter);
+ descriptionInput.required=!isMeter;
+ descriptionInput.disabled=isMeter;
+ const submitButton=$("submitBtn");
+ if(submitButton.textContent!=="Submitting…")submitButton.textContent=isMeter?"Submit Meter Reading":"Submit complaint";
+ showDescriptionValidation(!isMeter&&containsAbusiveLanguage(descriptionInput.value));
+}
 $("category").addEventListener("change",()=>{
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&!meterReadingWindow()){
   $("category").value="";
-  $("meterReadingFields").classList.add("hidden");
-  $("meterReading").required=false;
+  syncMeterReadingFields(false);
   showMeterReadingPopup();
   return;
  }
- $("meterReadingFields").classList.toggle("hidden",!isMeter);
- $("meterReading").required=isMeter;
+ syncMeterReadingFields(isMeter);
 });
 $("complaintForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!db)return;
@@ -649,7 +679,8 @@ $("complaintForm").addEventListener("submit",async e=>{
   return;
  }
  showMobileValidation(false);
- if(containsAbusiveLanguage(descriptionInput.value)){
+ const isMeter=$("category").value==="Meter Reading";
+ if(!isMeter&&containsAbusiveLanguage(descriptionInput.value)){
   showDescriptionValidation(true);
   descriptionInput.focus();
   return;
@@ -658,17 +689,21 @@ $("complaintForm").addEventListener("submit",async e=>{
  const b=$("submitBtn");b.disabled=true;b.textContent="Submitting…";
  try{
   const complaintNo=newNumber();
-  let meterReading="";
-  if($("category").value==="Meter Reading"){
+  let meterReading="",meterMonth="";
+  let complaintDescription=descriptionInput.value.trim();
+  if(isMeter){
    if(!meterReadingWindow())throw new Error("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading नोंदवता येणार नाही.");
    meterReading=$("meterReading").value.trim();
    if(!meterReading)throw new Error("Please enter the meter reading.");
+   meterMonth=meterReadingMonthLabel();
+   $("meterReadingMonth").textContent=meterMonth;
+   complaintDescription="Meter Reading - "+meterMonth+" | Unit: kWh";
   }
-  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:$("description").value.trim(),...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
-  showComplaintSuccessPopup(complaintNo);
+  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:complaintDescription,...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
+  showComplaintSuccessPopup(complaintNo,isMeter?{reading:meterReading,month:meterMonth}:null);
   $("complaintForm").reset();
  }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
- finally{b.disabled=false;b.textContent="Submit complaint"}
+ finally{b.disabled=false;b.textContent=$("category").value==="Meter Reading"?"Submit Meter Reading":"Submit complaint"}
 });
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!auth)return;
