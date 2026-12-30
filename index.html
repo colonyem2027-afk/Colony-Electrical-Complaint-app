@@ -157,7 +157,7 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 #meterReadingFields .meter-reading-meta{display:flex;align-items:center;justify-content:center;min-width:0;min-height:clamp(38px,5.85vw,60px);padding:4px clamp(3px,.6vw,6px);border:1px solid #b3cada;border-radius:calc(var(--u)*1.5);background:#e9f5ff;color:#0b2865;font-size:clamp(10px,2.4vw,24px);font-weight:700;line-height:1.2;text-align:center}
 #meterReadingFields .meter-reading-unit{white-space:nowrap}
 #meterReadingFields .meter-reading-month{overflow-wrap:normal}
-/* Optional meter photo: both camera and gallery, styled like the existing app. */
+/* Required meter photo: both camera and gallery, styled like the existing app. */
 #meterPhotoSection{margin-top:clamp(9px,1.5vw,16px)}
 #meterPhotoSection .meter-photo-label{display:block;margin:0 0 7px;color:#0b2865;font-size:clamp(12px,2.3vw,22px);font-weight:800}
 #meterPhotoSection .meter-photo-controls{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,10px)}
@@ -314,7 +314,7 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
   <span id="meterReadingMonth" class="meter-reading-meta meter-reading-month" aria-live="polite"></span>
 </div>
 <div id="meterPhotoSection">
-  <span class="meter-photo-label">Meter Photo (optional)</span>
+  <span class="meter-photo-label">Meter Photo (Required)</span>
   <div class="meter-photo-controls">
     <button class="meter-photo-btn" id="takeMeterPhotoBtn" type="button" aria-label="Take meter photo using camera">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="14" r="4"/></svg>
@@ -681,7 +681,7 @@ descriptionInput.addEventListener("input",()=>{
   meterReadingMentionPopupShown=false;
  }
 });
-// Keep the optional photo small enough for the existing Firestore document.
+// Keep the required meter photo small enough for the existing Firestore document.
 // No Cloud Storage, external image host or paid service is used.
 const METER_PHOTO_LIMIT=120000;
 let meterPhotoData="",meterPhotoProcessing=false,meterPhotoVersion=0;
@@ -756,7 +756,7 @@ async function handleMeterPhotoSelection(event){
   if(version!==meterPhotoVersion)return;
   meterPhotoData="";
   renderMeterPhotoPreview();
-  meterPhotoStatus((error.message||"Unable to attach photo.")+" You can choose another photo or submit without one.",true);
+  meterPhotoStatus((error.message||"Unable to attach photo.")+" Please take or upload a valid meter photo before submitting.",true);
  }finally{if(version===meterPhotoVersion)meterPhotoProcessing=false;}
 }
 $("takeMeterPhotoBtn").addEventListener("click",()=>{if($("submitBtn").textContent!=="Submitting…")$("meterCameraInput").click();});
@@ -804,6 +804,11 @@ $("complaintForm").addEventListener("submit",async e=>{
  showMobileValidation(false);
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&meterPhotoProcessing){meterPhotoStatus("Please wait for the photo to finish processing.");return;}
+ if(isMeter&&!validMeterPhoto(meterPhotoData)){
+  meterPhotoStatus("Meter photo is required. Please take or upload a photo before submitting.",true);
+  $("takeMeterPhotoBtn").focus();
+  return;
+ }
  if(!isMeter&&containsAbusiveLanguage(descriptionInput.value)){
   showDescriptionValidation(true);
   descriptionInput.focus();
