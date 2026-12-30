@@ -157,6 +157,21 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 #meterReadingFields .meter-reading-meta{display:flex;align-items:center;justify-content:center;min-width:0;min-height:clamp(38px,5.85vw,60px);padding:4px clamp(3px,.6vw,6px);border:1px solid #b3cada;border-radius:calc(var(--u)*1.5);background:#e9f5ff;color:#0b2865;font-size:clamp(10px,2.4vw,24px);font-weight:700;line-height:1.2;text-align:center}
 #meterReadingFields .meter-reading-unit{white-space:nowrap}
 #meterReadingFields .meter-reading-month{overflow-wrap:normal}
+/* Optional meter photo: both camera and gallery, styled like the existing app. */
+#meterPhotoSection{margin-top:clamp(9px,1.5vw,16px)}
+#meterPhotoSection .meter-photo-label{display:block;margin:0 0 7px;color:#0b2865;font-size:clamp(12px,2.3vw,22px);font-weight:800}
+#meterPhotoSection .meter-photo-controls{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,10px)}
+#meterPhotoSection .meter-photo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px clamp(9px,1.5vw,16px);border:1px solid #b3cada;border-radius:10px;background:linear-gradient(150deg,#f8fcfe,#e0f0fd);color:#0b2865;font-size:clamp(11px,2.25vw,21px);font-weight:700;box-shadow:none}
+#meterPhotoSection .meter-photo-btn svg{width:clamp(16px,2.5vw,25px);height:clamp(16px,2.5vw,25px);flex:0 0 auto}
+#meterPhotoSection .meter-photo-status{margin:6px 0 0;font-size:clamp(11px,2.1vw,18px);line-height:1.4;color:#174477}
+#meterPhotoSection .meter-photo-status:empty{display:none}
+#meterPhotoSection .meter-photo-status.meter-photo-error{color:#b42318}
+#meterPhotoPreviewWrap{display:flex;align-items:center;gap:10px;margin-top:9px;padding:8px;border:1px solid #b3cada;border-radius:10px;background:#f8fcfe}
+#meterPhotoPreview{display:block;max-width:min(42%,170px);max-height:122px;object-fit:contain;border-radius:6px}
+#meterPhotoSection .meter-photo-remove{background:#f2f6fb;color:#9b1c1c;min-height:34px;font-size:clamp(11px,2vw,16px);padding:6px 10px}
+.complaint .meter-photo-view{margin:8px 0;border:1px solid #c6e1f3;border-radius:10px;background:#f8fcfe;padding:10px}
+.complaint .meter-photo-view summary{font-weight:700;color:#0b2865;cursor:pointer}
+.complaint .meter-photo-view img{display:block;width:auto;max-width:100%;max-height:600px;margin-top:10px;object-fit:contain;border-radius:8px}
 .public-notice-wrap{border:1px solid #e7c8c8;background:#fff8f7}
 .public-notice-ticker{background:transparent;box-shadow:none}
 .hidden,.mobile-validation.hidden,.description-validation.hidden{display:none!important}
@@ -297,6 +312,26 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
   <input id="meterReading" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter reading" disabled>
   <span class="meter-reading-meta meter-reading-unit" aria-label="Energy unit: kilowatt-hours">kWh</span>
   <span id="meterReadingMonth" class="meter-reading-meta meter-reading-month" aria-live="polite"></span>
+</div>
+<div id="meterPhotoSection">
+  <span class="meter-photo-label">Meter Photo (optional)</span>
+  <div class="meter-photo-controls">
+    <button class="meter-photo-btn" id="takeMeterPhotoBtn" type="button" aria-label="Take meter photo using camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="14" r="4"/></svg>
+      Camera
+    </button>
+    <button class="meter-photo-btn" id="uploadMeterPhotoBtn" type="button" aria-label="Upload meter photo from gallery">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+      Upload Photo
+    </button>
+  </div>
+  <input id="meterCameraInput" type="file" accept="image/*" capture="environment" hidden>
+  <input id="meterGalleryInput" type="file" accept="image/*" hidden>
+  <div id="meterPhotoStatus" class="meter-photo-status" role="status" aria-live="polite"></div>
+  <div id="meterPhotoPreviewWrap" class="hidden">
+    <img id="meterPhotoPreview" alt="Selected meter reading photo">
+    <button class="meter-photo-btn meter-photo-remove" id="removeMeterPhotoBtn" type="button">Remove Photo</button>
+  </div>
 </div>
 </div>
 <div class="photo-description-group" id="complaintDescriptionGroup"><label class="photo-label label-description" for="description"><span class="photo-sr">Complaint description</span></label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
@@ -646,6 +681,93 @@ descriptionInput.addEventListener("input",()=>{
   meterReadingMentionPopupShown=false;
  }
 });
+// Keep the optional photo small enough for the existing Firestore document.
+// No Cloud Storage, external image host or paid service is used.
+const METER_PHOTO_LIMIT=120000;
+let meterPhotoData="",meterPhotoProcessing=false,meterPhotoVersion=0;
+function validMeterPhoto(value){
+ return typeof value==="string"&&value.length<=METER_PHOTO_LIMIT&&
+  value.startsWith("data:image/jpeg;base64,")&&/^[A-Za-z0-9+/]+={0,2}$/.test(value.slice("data:image/jpeg;base64,".length));
+}
+function meterPhotoStatus(text,isError=false){
+ const status=$("meterPhotoStatus");
+ status.textContent=text;
+ status.classList.toggle("meter-photo-error",isError);
+}
+function renderMeterPhotoPreview(){
+ const preview=$("meterPhotoPreview");
+ const ready=validMeterPhoto(meterPhotoData);
+ $("meterPhotoPreviewWrap").classList.toggle("hidden",!ready);
+ if(ready)preview.src=meterPhotoData;
+ else preview.removeAttribute("src");
+}
+function clearMeterPhoto(){
+ meterPhotoVersion++;
+ meterPhotoData="";
+ meterPhotoProcessing=false;
+ $("meterCameraInput").value="";
+ $("meterGalleryInput").value="";
+ renderMeterPhotoPreview();
+ meterPhotoStatus("");
+}
+async function compressMeterPhoto(file){
+ if((file.type&&!file.type.startsWith("image/"))||file.size>20*1024*1024)
+  throw new Error("Please select an image smaller than 20 MB.");
+ const objectURL=URL.createObjectURL(file);
+ try{
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("This photo format could not be opened."));image.src=objectURL;});
+  const width=image.naturalWidth,height=image.naturalHeight;
+  if(!width||!height)throw new Error("Invalid photo.");
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error("Photo processing is not available on this device.");
+  for(const maxDimension of [1400,1100,850,650,500]){
+   const scale=Math.min(1,maxDimension/Math.max(width,height));
+   canvas.width=Math.max(1,Math.round(width*scale));
+   canvas.height=Math.max(1,Math.round(height*scale));
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingQuality="high";
+   ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   for(const quality of [0.82,0.7,0.58,0.46]){
+    const data=canvas.toDataURL("image/jpeg",quality);
+    if(validMeterPhoto(data))return data;
+   }
+  }
+  throw new Error("The photo could not be compressed. Please take a closer photo.");
+ }finally{URL.revokeObjectURL(objectURL);}
+}
+async function handleMeterPhotoSelection(event){
+ const input=event.target,file=input.files?.[0];
+ input.value="";
+ if(!file||$("category").value!=="Meter Reading"||$("submitBtn").textContent==="Submitting…")return;
+ const version=++meterPhotoVersion;
+ meterPhotoData="";
+ meterPhotoProcessing=true;
+ renderMeterPhotoPreview();
+ meterPhotoStatus("Processing photo…");
+ try{
+  const data=await compressMeterPhoto(file);
+  if(version!==meterPhotoVersion||$("category").value!=="Meter Reading")return;
+  meterPhotoData=data;
+  renderMeterPhotoPreview();
+  meterPhotoStatus("Photo attached. Check that the meter reading is clearly visible.");
+ }catch(error){
+  if(version!==meterPhotoVersion)return;
+  meterPhotoData="";
+  renderMeterPhotoPreview();
+  meterPhotoStatus((error.message||"Unable to attach photo.")+" You can choose another photo or submit without one.",true);
+ }finally{if(version===meterPhotoVersion)meterPhotoProcessing=false;}
+}
+$("takeMeterPhotoBtn").addEventListener("click",()=>{if($("submitBtn").textContent!=="Submitting…")$("meterCameraInput").click();});
+$("uploadMeterPhotoBtn").addEventListener("click",()=>{if($("submitBtn").textContent!=="Submitting…")$("meterGalleryInput").click();});
+$("meterCameraInput").addEventListener("change",handleMeterPhotoSelection);
+$("meterGalleryInput").addEventListener("change",handleMeterPhotoSelection);
+$("removeMeterPhotoBtn").addEventListener("click",()=>{if($("submitBtn").textContent!=="Submitting…")clearMeterPhoto();});
+function meterPhotoMarkup(complaint){
+ if(complaint.category!=="Meter Reading"||!validMeterPhoto(complaint.meterPhoto))return "";
+ return '<details class="meter-photo-view"><summary>View Meter Photo</summary><img alt="Submitted meter reading photo" loading="lazy" decoding="async" src="'+esc(complaint.meterPhoto)+'"></details>';
+}
 function meterReadingMonthLabel(date=new Date()){
  return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"Asia/Kolkata"}).format(date);
 }
@@ -654,6 +776,7 @@ function syncMeterReadingFields(isMeter){
  $("meterReading").required=isMeter;
  $("meterReading").disabled=!isMeter;
  $("meterReadingMonth").textContent=isMeter?meterReadingMonthLabel():"";
+ if(!isMeter)clearMeterPhoto();
  $("complaintDescriptionGroup").classList.toggle("hidden",isMeter);
  descriptionInput.required=!isMeter;
  descriptionInput.disabled=isMeter;
@@ -680,6 +803,7 @@ $("complaintForm").addEventListener("submit",async e=>{
  }
  showMobileValidation(false);
  const isMeter=$("category").value==="Meter Reading";
+ if(isMeter&&meterPhotoProcessing){meterPhotoStatus("Please wait for the photo to finish processing.");return;}
  if(!isMeter&&containsAbusiveLanguage(descriptionInput.value)){
   showDescriptionValidation(true);
   descriptionInput.focus();
@@ -690,6 +814,7 @@ $("complaintForm").addEventListener("submit",async e=>{
  try{
   const complaintNo=newNumber();
   let meterReading="",meterMonth="";
+  const meterPhoto=isMeter&&validMeterPhoto(meterPhotoData)?meterPhotoData:"";
   let complaintDescription=descriptionInput.value.trim();
   if(isMeter){
    if(!meterReadingWindow())throw new Error("Meter Reading फक्त प्रत्येक महिन्याच्या 25 तारखेपासून त्या महिन्याच्या शेवटच्या तारखेपर्यंतच भरता येईल. सध्या Meter Reading नोंदवता येणार नाही.");
@@ -699,7 +824,7 @@ $("complaintForm").addEventListener("submit",async e=>{
    $("meterReadingMonth").textContent=meterMonth;
    complaintDescription="Meter Reading - "+meterMonth+" | Unit: kWh";
   }
-  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:complaintDescription,...(meterReading?{meterReading}:{}),createdAt:serverTimestamp()});
+  await addDoc(collection(db,"complaints"),{complaintNo,name:$("name").value.trim(),mobile:$("mobile").value.trim(),location:$("location").value.trim(),category:$("category").value,description:complaintDescription,...(meterReading?{meterReading}:{}),...(meterPhoto?{meterPhoto}:{}),createdAt:serverTimestamp()});
   showComplaintSuccessPopup(complaintNo,isMeter?{reading:meterReading,month:meterMonth}:null);
   $("complaintForm").reset();
  }catch(e){message("result",`Submission failed: ${e.message||e.code||"Unknown error"}. Please contact the Electrical Maintenance Section.`,"error")}
@@ -761,7 +886,7 @@ async function loadComplaints(){
     const time=item.date?item.date.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"";
     el.innerHTML=`<div class="topline"><span class="complaint-no">${esc(c.complaintNo||"Complaint")}</span><span class="small">${esc(time)}</span></div>
     <p><b>Name:</b> ${esc(c.name)}</p><p><b>Mobile:</b> ${esc(c.mobile)}</p><p><b>Quarter Number:</b> ${esc(c.location)}</p>
-    <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>
+    <p><b>Category:</b> ${esc(c.category)}</p>${c.meterReading?`<p><b>Meter reading:</b> ${esc(c.meterReading)}</p>`:""}<p><b>Complaint:</b> ${esc(c.description)}</p>${meterPhotoMarkup(c)}
     <div class="delete-mark"><input type="checkbox" id="delete-complaint-${esc(item.id)}" aria-label="Delete complaint immediately"><label for="delete-complaint-${esc(item.id)}">Delete complaint immediately</label></div>`;
     const deleteBox=el.querySelector('input[type="checkbox"]');
     deleteBox.addEventListener("change",async()=>{
