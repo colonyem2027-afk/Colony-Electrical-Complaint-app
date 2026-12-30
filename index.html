@@ -684,6 +684,7 @@ descriptionInput.addEventListener("input",()=>{
 // Keep the required meter photo small enough for the existing Firestore document.
 // No Cloud Storage, external image host or paid service is used.
 const METER_PHOTO_LIMIT=120000;
+const METER_PHOTO_REQUIRED_MESSAGE="Meter photo is required. Please take or upload a photo before submitting.";
 let meterPhotoData="",meterPhotoProcessing=false,meterPhotoVersion=0;
 function validMeterPhoto(value){
  return typeof value==="string"&&value.length<=METER_PHOTO_LIMIT&&
@@ -694,6 +695,13 @@ function meterPhotoStatus(text,isError=false){
  status.textContent=text;
  status.classList.toggle("meter-photo-error",isError);
 }
+function clearMeterPhotoRequiredWarning(){
+ const result=$("result");
+ if(result.textContent===METER_PHOTO_REQUIRED_MESSAGE){
+  result.textContent="";
+  result.classList.add("hidden");
+ }
+}
 function renderMeterPhotoPreview(){
  const preview=$("meterPhotoPreview");
  const ready=validMeterPhoto(meterPhotoData);
@@ -702,6 +710,7 @@ function renderMeterPhotoPreview(){
  else preview.removeAttribute("src");
 }
 function clearMeterPhoto(){
+ clearMeterPhotoRequiredWarning();
  meterPhotoVersion++;
  meterPhotoData="";
  meterPhotoProcessing=false;
@@ -750,6 +759,7 @@ async function handleMeterPhotoSelection(event){
   const data=await compressMeterPhoto(file);
   if(version!==meterPhotoVersion||$("category").value!=="Meter Reading")return;
   meterPhotoData=data;
+  clearMeterPhotoRequiredWarning();
   renderMeterPhotoPreview();
   meterPhotoStatus("Photo attached. Check that the meter reading is clearly visible.");
  }catch(error){
@@ -805,8 +815,8 @@ $("complaintForm").addEventListener("submit",async e=>{
  const isMeter=$("category").value==="Meter Reading";
  if(isMeter&&meterPhotoProcessing){meterPhotoStatus("Please wait for the photo to finish processing.");return;}
  if(isMeter&&!validMeterPhoto(meterPhotoData)){
-  meterPhotoStatus("Meter photo is required. Please take or upload a photo before submitting.",true);
-  $("takeMeterPhotoBtn").focus();
+  message("result",METER_PHOTO_REQUIRED_MESSAGE,"error");
+  $("result").scrollIntoView({block:"nearest",behavior:"smooth"});
   return;
  }
  if(!isMeter&&containsAbusiveLanguage(descriptionInput.value)){
