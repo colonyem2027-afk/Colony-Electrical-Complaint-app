@@ -335,7 +335,8 @@ main.container{width:100%;max-width:none;margin:0 auto;padding:calc(var(--u)*.55
 </div>
 </div>
 <div class="photo-description-group" id="complaintDescriptionGroup"><label class="photo-label label-description" for="description"><span class="photo-sr">Complaint description</span></label><textarea id="description" required maxlength="1500" placeholder="Describe the electrical problem"></textarea>
-<div id="descriptionValidation" class="description-validation hidden" role="alert" aria-live="polite">कृपया शिवीगाळ किंवा अपशब्द वापरू नये.</div></div>
+<div id="descriptionValidation" class="description-validation hidden" role="alert" aria-live="polite">कृपया शिवीगाळ किंवा अपशब्द वापरू नये.</div>
+<div id="meterReadingCategoryValidation" class="description-validation hidden" role="alert" aria-live="polite">कृपया तक्रारीच्या वर्णनातून मीटर रीडिंगचा उल्लेख काढून टाका. मीटर रीडिंगसाठी फक्त Meter Reading कॅटेगरी वापरा.</div></div>
 <button class="full" id="submitBtn" type="submit">Submit complaint</button>
 </form>
 <div id="result" class="notice hidden" role="status" aria-live="polite"></div>
@@ -583,9 +584,12 @@ function meterReadingWindow(){
  const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
  return day>=25 && day<=lastDay;
 }
+const METER_READING_DATE_MESSAGE=$("meterReadingModalMessage").textContent;
+const METER_READING_CATEGORY_MESSAGE="कृपया मीटर रीडिंग फक्त Meter Reading कॅटेगरीमध्येच भरा.";
 let meterReadingPopupReturnFocus=$("category");
-function showMeterReadingPopup(returnFocus=$("category")){
+function showMeterReadingPopup(returnFocus=$("category"),text=METER_READING_DATE_MESSAGE){
  meterReadingPopupReturnFocus=returnFocus;
+ $("meterReadingModalMessage").textContent=text;
  $("meterReadingModal").classList.add("show");
  $("meterReadingModalOk").focus();
 }
@@ -651,34 +655,34 @@ function containsAbusiveLanguage(value){
  const normalized=normalizeAbusiveText(value);
  return normalizedAbusiveWords.some(word=>word && normalized.includes(word));
 }
-function showDescriptionValidation(show){
- descriptionValidation.classList.toggle("hidden",!show);
- descriptionInput.classList.toggle("description-invalid",show);
- descriptionInput.setAttribute("aria-invalid",show?"true":"false");
-}
-descriptionInput.addEventListener("input",()=>{
- showDescriptionValidation(containsAbusiveLanguage(descriptionInput.value));
-});
-// If the complaint description mentions Meter Reading in English or Marathi,
-// show the existing custom in-app notice (never a browser alert/domain popup).
+// Reject meter-reading mentions in any ordinary complaint category, on input and submit.
 let meterReadingMentionPopupShown=false;
 function containsMeterReadingMention(value){
  const normalized=String(value||"").toLocaleLowerCase("en").normalize("NFKC")
-  .replace(/[\u200B-\u200D\uFEFF]/g,"")
+  .replace(/\p{Cf}/gu,"")
   .replace(/[\s\p{P}\p{S}_]+/gu,"");
- return normalized.includes("meterreading")
-  || normalized.includes("मीटररीडिंग")
-  || normalized.includes("मीटररिडिंग")
-  || normalized.includes("मीटररीडींग")
-  || normalized.includes("मीटररीडिग");
+ return /(?:m[ei]t[ea]r|metre|म[िी]टर)(?:च्या|चे|ची|चा|मध्ये|मधील|की|का|के|ki|ka|ke|che|chi|cha|s)?(?:reading|reeding|reding|riding|र[िी]ड[िी](?:ंग|ङ्ग|ग)|वाचन|पठन)/u.test(normalized);
+}
+function hasWrongCategoryMeterReading(){
+ return $("category").value!=="Meter Reading"&&containsMeterReadingMention(descriptionInput.value);
+}
+function showDescriptionValidation(show){
+ const wrongCategory=hasWrongCategoryMeterReading();
+ descriptionValidation.classList.toggle("hidden",!show);
+ $("meterReadingCategoryValidation").classList.toggle("hidden",!wrongCategory);
+ const invalid=show||wrongCategory;
+ descriptionInput.classList.toggle("description-invalid",invalid);
+ descriptionInput.setAttribute("aria-invalid",invalid?"true":"false");
+ if(!wrongCategory)meterReadingMentionPopupShown=false;
+}
+function showMeterReadingCategoryPopup(){
+ meterReadingMentionPopupShown=true;
+ showMeterReadingPopup(descriptionInput,METER_READING_CATEGORY_MESSAGE);
 }
 descriptionInput.addEventListener("input",()=>{
- const mentioned=containsMeterReadingMention(descriptionInput.value);
- if(mentioned && !meterReadingMentionPopupShown){
-  meterReadingMentionPopupShown=true;
-  showMeterReadingPopup(descriptionInput);
- }else if(!mentioned){
-  meterReadingMentionPopupShown=false;
+ showDescriptionValidation(containsAbusiveLanguage(descriptionInput.value));
+ if(hasWrongCategoryMeterReading()&&!meterReadingMentionPopupShown){
+  showMeterReadingCategoryPopup();
  }
 });
 // Keep the required meter photo small enough for the existing Firestore document.
@@ -813,6 +817,12 @@ $("complaintForm").addEventListener("submit",async e=>{
  }
  showMobileValidation(false);
  const isMeter=$("category").value==="Meter Reading";
+ // Closing the warning never authorizes an invalid complaint. Recheck on every submit.
+ if(!isMeter&&hasWrongCategoryMeterReading()){
+  showDescriptionValidation(containsAbusiveLanguage(descriptionInput.value));
+  showMeterReadingCategoryPopup();
+  return;
+ }
  if(isMeter&&meterPhotoProcessing){meterPhotoStatus("Please wait for the photo to finish processing.");return;}
  if(isMeter&&!validMeterPhoto(meterPhotoData)){
   message("result",METER_PHOTO_REQUIRED_MESSAGE,"error");
